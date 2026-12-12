@@ -41,7 +41,7 @@ button {
 }
 
 ::selection {
-  background: var(--color-blue-alpha-75);
+  background: var(--color-blue-alpha-50);
 }
 
 [data-theme="dark"] .gh-ico {

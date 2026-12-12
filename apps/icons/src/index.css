@@ -1485,14 +1485,14 @@ body {
   .homepage-iconGrid
     .ds-iconCard__shell[data-info-active="true"]:not([data-selected="true"])
     .ds-iconCard:not(:focus-visible) {
-    background: var(--color-blue-alpha-25);
+    background: var(--color-blue-alpha-10);
     border-color: var(--color-intent-accent);
   }
 
   .homepage-iconGrid
     .ds-iconCard__shell[data-selected="true"]:hover
     .ds-iconCard:not(:focus-visible) {
-    background: var(--color-blue-alpha-25);
+    background: var(--color-blue-alpha-10);
     border-color: var(--color-intent-accent);
   }
 

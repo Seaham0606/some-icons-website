@@ -637,7 +637,7 @@ button.ds-chip[data-variant="transparent"]:hover:not(:disabled) {
   width: 100%;
   border-radius: var(--radius-md);
   border: var(--border-width-base) dashed var(--color-red-300);
-  background: var(--color-red-alpha-25);
+  background: var(--color-red-alpha-10);
 }
 
 .ds-input__field {
@@ -976,7 +976,7 @@ button.ds-dropdown__trigger.ds-input {
   width: 100%;
   border-radius: var(--radius-md);
   border: var(--border-width-base) dashed var(--color-red-300);
-  background: var(--color-red-alpha-25);
+  background: var(--color-red-alpha-10);
 }
 
 /*
@@ -1892,7 +1892,7 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
   min-width: 0;
   border-radius: var(--radius-lg);
   border: var(--border-width-base) dashed var(--color-red-300);
-  background: var(--color-red-alpha-25);
+  background: var(--color-red-alpha-10);
   overflow: hidden;
 }
 
@@ -2371,7 +2371,7 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
 
 .ds-iconCard__shell[data-selected="true"] .ds-iconCard {
   border-color: var(--color-intent-accent);
-  background: var(--color-blue-alpha-25);
+  background: var(--color-blue-alpha-10);
 }
 
 .ds-iconCard__shell[data-selected="true"]:hover .ds-iconCard {
@@ -2381,7 +2381,7 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
 /* Info panel target — same accent treatment as selection when not multi-selected */
 .ds-iconCard__shell[data-info-active="true"]:not([data-selected="true"]) .ds-iconCard {
   border-color: var(--color-intent-accent);
-  background: var(--color-blue-alpha-25);
+  background: var(--color-blue-alpha-10);
 }
 
 .ds-iconCard__shell[data-info-active="true"]:not([data-selected="true"]):hover .ds-iconCard {

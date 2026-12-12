@@ -356,7 +356,7 @@ export default function App() {
             <span key={key} style={s}><CdnSvgIcon ic={ic} files={cdnFiles.get(ic.id)} size={size} fill={fill} /></span>
           ))}
         </div>
-        <div aria-hidden="true" style={{ position: 'absolute', top: '32%', left: '50%', transform: 'translate(-50%,-50%)', width: 680, height: 440, maxWidth: '92%', background: 'radial-gradient(ellipse at center, var(--color-blue-alpha-50), transparent 68%)', filter: 'blur(18px)', pointerEvents: 'none', zIndex: 0 }} />
+        <div aria-hidden="true" style={{ position: 'absolute', top: '32%', left: '50%', transform: 'translate(-50%,-50%)', width: 680, height: 440, maxWidth: '92%', background: 'radial-gradient(ellipse at center, var(--color-blue-alpha-25), transparent 68%)', filter: 'blur(18px)', pointerEvents: 'none', zIndex: 0 }} />
 
         <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '5px 12px 5px 10px', borderRadius: 9999, border: '1px solid var(--color-border-base)', background: 'var(--color-background-strong)', fontSize: 12.5, fontWeight: 600, color: 'var(--color-main-secondary)', marginBottom: 26, boxShadow: '0 1px 2px rgba(0,0,0,0.04)' }}>
@@ -453,7 +453,7 @@ export default function App() {
             <div style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--color-main-tertiary)', marginTop: 1 }}>Free for any project</div>
           </div>
           <div style={{ padding: 24, display: 'flex', alignItems: 'center', gap: 13 }}>
-            <span style={{ width: 38, height: 38, borderRadius: 10, background: 'var(--color-blue-alpha-25)', color: 'var(--color-blue-600)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+            <span style={{ width: 38, height: 38, borderRadius: 10, background: 'var(--color-blue-alpha-10)', color: 'var(--color-blue-600)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
             </span>
             <div><div style={{ fontSize: 15, fontWeight: 680, letterSpacing: '-0.01em' }}>Open source</div><div style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--color-main-tertiary)', marginTop: 1 }}>Built in the open</div></div>
@@ -471,7 +471,7 @@ export default function App() {
         <div style={{ border: '1px solid var(--color-border-base)', borderRadius: 18, overflow: 'hidden', background: 'var(--color-background-strong)' }}>
           <div style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr 1fr' }}>
             <div style={{ padding: '18px 22px', fontSize: 13, fontWeight: 600, color: 'var(--color-main-tertiary)' }}>Compared to typical icon sets</div>
-            <div style={{ padding: '18px 16px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, background: 'var(--color-blue-alpha-25)', borderLeft: '1px solid var(--color-border-extra-weak)', borderRight: '1px solid var(--color-border-extra-weak)' }}>
+            <div style={{ padding: '18px 16px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, background: 'var(--color-blue-alpha-10)', borderLeft: '1px solid var(--color-border-extra-weak)', borderRight: '1px solid var(--color-border-extra-weak)' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 14, fontWeight: 700, color: 'var(--color-blue-700)', letterSpacing: '-0.01em' }}>
                 <span style={{ width: 18, height: 18, borderRadius: 5, background: 'var(--color-blue-600)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/></svg>
@@ -487,7 +487,7 @@ export default function App() {
                 <div style={{ fontSize: 15, fontWeight: 650, letterSpacing: '-0.01em' }}>{row.title}</div>
                 <div style={{ fontSize: 13, fontWeight: 450, color: 'var(--color-main-tertiary)', marginTop: 3 }}>{row.desc}</div>
               </div>
-              <div style={{ padding: '18px 16px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--color-blue-alpha-25)', borderLeft: '1px solid var(--color-border-extra-weak)', borderRight: '1px solid var(--color-border-extra-weak)' }}>
+              <div style={{ padding: '18px 16px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--color-blue-alpha-10)', borderLeft: '1px solid var(--color-border-extra-weak)', borderRight: '1px solid var(--color-border-extra-weak)' }}>
                 <CheckYes />
               </div>
               <div style={{ padding: '18px 16px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -520,7 +520,7 @@ export default function App() {
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8,1fr)', gap: 8, marginTop: 30, maxWidth: 420 }}>
                 {gridIds.map((id, i) => (
-                  <button key={id} onClick={() => setGridIdx(i)} style={{ position: 'relative', width: '100%', aspectRatio: '1/1', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12, cursor: 'pointer', border: `1px solid ${i === gridIdx ? 'var(--color-intent-accent)' : 'var(--color-border-extra-weak)'}`, background: i === gridIdx ? 'var(--color-blue-alpha-25)' : 'transparent', color: i === gridIdx ? 'var(--color-blue-600)' : 'var(--color-main-secondary)', fontFamily: 'inherit' }}>
+                  <button key={id} onClick={() => setGridIdx(i)} style={{ position: 'relative', width: '100%', aspectRatio: '1/1', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 12, cursor: 'pointer', border: `1px solid ${i === gridIdx ? 'var(--color-intent-accent)' : 'var(--color-border-extra-weak)'}`, background: i === gridIdx ? 'var(--color-blue-alpha-10)' : 'transparent', color: i === gridIdx ? 'var(--color-blue-600)' : 'var(--color-main-secondary)', fontFamily: 'inherit' }}>
                     <CdnSvgIcon ic={iconById(id)} files={cdnFiles.get(id)} size={26} />
                   </button>
                 ))}
@@ -529,12 +529,12 @@ export default function App() {
             <div style={{ background: 'var(--color-background-weak)', borderLeft: '1px solid var(--color-border-extra-weak)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '48px 44px' }}>
               <div style={{ position: 'relative', width: '100%', maxWidth: 380, aspectRatio: '1/1' }}>
                 <div style={{ position: 'absolute', inset: 0, borderRadius: 6, backgroundImage: 'linear-gradient(var(--color-border-extra-weak) 1px, transparent 1px), linear-gradient(90deg, var(--color-border-extra-weak) 1px, transparent 1px)', backgroundSize: 'calc(100%/24) calc(100%/24)', backgroundPosition: '-1px -1px' }} />
-                <div style={{ position: 'absolute', inset: '8.33%', border: '1px solid var(--color-blue-alpha-50)', borderRadius: 2 }} />
-                <div style={{ position: 'absolute', inset: '8.33%', border: '1px solid var(--color-blue-alpha-50)', borderRadius: 9999 }} />
-                <div style={{ position: 'absolute', top: '8.33%', bottom: '8.33%', left: '20.8%', right: '20.8%', border: '1px solid var(--color-blue-alpha-50)', borderRadius: 3 }} />
-                <div style={{ position: 'absolute', left: '8.33%', right: '8.33%', top: '20.8%', bottom: '20.8%', border: '1px solid var(--color-blue-alpha-50)', borderRadius: 3 }} />
-                <div style={{ position: 'absolute', left: '50%', top: '6%', bottom: '6%', width: 1, background: 'var(--color-blue-alpha-50)', transform: 'translateX(-0.5px)' }} />
-                <div style={{ position: 'absolute', top: '50%', left: '6%', right: '6%', height: 1, background: 'var(--color-blue-alpha-50)', transform: 'translateY(-0.5px)' }} />
+                <div style={{ position: 'absolute', inset: '8.33%', border: '1px solid var(--color-blue-alpha-25)', borderRadius: 2 }} />
+                <div style={{ position: 'absolute', inset: '8.33%', border: '1px solid var(--color-blue-alpha-25)', borderRadius: 9999 }} />
+                <div style={{ position: 'absolute', top: '8.33%', bottom: '8.33%', left: '20.8%', right: '20.8%', border: '1px solid var(--color-blue-alpha-25)', borderRadius: 3 }} />
+                <div style={{ position: 'absolute', left: '8.33%', right: '8.33%', top: '20.8%', bottom: '20.8%', border: '1px solid var(--color-blue-alpha-25)', borderRadius: 3 }} />
+                <div style={{ position: 'absolute', left: '50%', top: '6%', bottom: '6%', width: 1, background: 'var(--color-blue-alpha-25)', transform: 'translateX(-0.5px)' }} />
+                <div style={{ position: 'absolute', top: '50%', left: '6%', right: '6%', height: 1, background: 'var(--color-blue-alpha-25)', transform: 'translateY(-0.5px)' }} />
                 <div style={{ position: 'absolute', inset: '8.33%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--color-blue-600)' }}>
                   <CdnSvgIcon ic={gridIc} files={cdnFiles.get(gridIc?.id ?? '')} size="100%" color="var(--color-blue-600)" />
                 </div>
@@ -635,7 +635,7 @@ export default function App() {
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={{ flex: 1, border: '1px solid var(--color-border-base)', borderRadius: 18, background: 'var(--color-background-strong)', padding: 26, display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <span style={{ width: 42, height: 42, borderRadius: 11, background: 'var(--color-blue-alpha-25)', color: 'var(--color-blue-600)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <span style={{ width: 42, height: 42, borderRadius: 11, background: 'var(--color-blue-alpha-10)', color: 'var(--color-blue-600)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M20 9h-9a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2z"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               </span>
               <div>
@@ -689,7 +689,7 @@ export default function App() {
               <span style={{ width: 46, height: 46, borderRadius: 12, background: 'var(--color-background-weak)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <img src="/assets/logo-figma-icon.svg" width="22" height="22" alt="" />
               </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 11px', borderRadius: 9999, background: 'var(--color-green-alpha-25)', color: 'var(--color-green-700)', fontSize: 12, fontWeight: 650 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 11px', borderRadius: 9999, background: 'var(--color-green-alpha-10)', color: 'var(--color-green-700)', fontSize: 12, fontWeight: 650 }}>
                 <span style={{ width: 6, height: 6, borderRadius: 9999, background: 'var(--color-green-500)' }} />Available
               </span>
             </div>
@@ -705,7 +705,7 @@ export default function App() {
               <span style={{ width: 46, height: 46, borderRadius: 12, background: 'var(--color-background-weak)', color: 'var(--color-main-primary)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
               </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 11px', borderRadius: 9999, background: 'var(--color-green-alpha-25)', color: 'var(--color-green-700)', fontSize: 12, fontWeight: 650 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 11px', borderRadius: 9999, background: 'var(--color-green-alpha-10)', color: 'var(--color-green-700)', fontSize: 12, fontWeight: 650 }}>
                 <span style={{ width: 6, height: 6, borderRadius: 9999, background: 'var(--color-green-500)' }} />Available
               </span>
             </div>
@@ -735,7 +735,7 @@ export default function App() {
       {/* ── CLOSING CTA ── */}
       <section style={{ maxWidth: 1120, margin: '0 auto', padding: '0 24px 64px' }}>
         <div style={{ position: 'relative', borderRadius: 24, background: 'var(--color-gray-990)', padding: '72px 32px', textAlign: 'center', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', top: -40, left: '50%', transform: 'translateX(-50%)', width: 520, height: 300, maxWidth: '90%', background: 'radial-gradient(ellipse at center, var(--color-blue-alpha-50), transparent 70%)', pointerEvents: 'none' }} />
+          <div style={{ position: 'absolute', top: -40, left: '50%', transform: 'translateX(-50%)', width: 520, height: 300, maxWidth: '90%', background: 'radial-gradient(ellipse at center, var(--color-blue-alpha-25), transparent 70%)', pointerEvents: 'none' }} />
           <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <h2 style={{ fontSize: 'clamp(30px,4vw,46px)', fontWeight: 740, letterSpacing: '-0.03em', lineHeight: 1.05, color: 'var(--color-gray-10)', maxWidth: '16ch', marginBottom: 18 }}>Designed to disappear into your UI.</h2>
             <p style={{ fontSize: 16.5, lineHeight: 1.5, color: 'var(--color-white-alpha-600)', maxWidth: 480, marginBottom: 32 }}>No sign-up, no paywall. Open the app, search, and copy the icon you need — it'll just fit.</p>
