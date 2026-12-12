@@ -15,13 +15,13 @@
 
   /* intent */
   --color-intent-accent: var(--color-blue-400);
-  --color-intent-accent-strong: var(--color-blue-600);
+  --color-intent-accent-strong: var(--color-blue-500);
   --color-intent-success: var(--color-green-400); 
-  --color-intent-success-strong: var(--color-green-600);
+  --color-intent-success-strong: var(--color-green-500);
   --color-intent-warning: var(--color-yellow-400);
-  --color-intent-warning-strong: var(--color-yellow-600);
+  --color-intent-warning-strong: var(--color-yellow-500);
   --color-intent-error: var(--color-red-400);
-  --color-intent-error-strong: var(--color-red-600);
+  --color-intent-error-strong: var(--color-red-500);
 
   /* overlay */
   --color-overlay-weak: var(--color-black-alpha-15);
