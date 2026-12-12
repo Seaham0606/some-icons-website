@@ -69,7 +69,7 @@ Aliases: `--breakpoint-mobile` … `--breakpoint-desktop`. For max-width math: `
 
 Palettes in `src/tokens/theme.css`:
 
-- **Hue ramps:** `red`, `orange`, `yellow`, `green`, `pine`, `teal`, `blue`, `purple`, `pink` — shades `900` → `25`; some families include **alpha** steps (`-alpha-25`, `-50`, `-75`).
+- **Hue ramps:** `red`, `orange`, `yellow`, `green`, `pine`, `teal`, `blue`, `purple`, `pink` — shades `900` → `10`, plus **brown**; every hue has **alpha** steps (`-alpha-300`, `-200`, `-100`, `-50`, `-25`, `-10`), each the hue's `400` at a per-hue opacity.
 - **Gray:** `--color-gray-999` … `--color-gray-10` (dense neutral scale).
 - **Absolute:** `--color-black`, `--color-white`.
 - **Transparent blacks/whites:** `--color-black-alpha-*`, `--color-white-alpha-*` (opacity ramps).

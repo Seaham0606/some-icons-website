@@ -15,13 +15,13 @@
 
   /* intent */
   --color-intent-accent: var(--color-blue-400);
-  --color-intent-accent-strong: var(--color-blue-600);
+  --color-intent-accent-strong: var(--color-blue-500);
   --color-intent-success: var(--color-green-400); 
-  --color-intent-success-strong: var(--color-green-600);
+  --color-intent-success-strong: var(--color-green-500);
   --color-intent-warning: var(--color-yellow-400);
-  --color-intent-warning-strong: var(--color-yellow-600);
+  --color-intent-warning-strong: var(--color-yellow-500);
   --color-intent-error: var(--color-red-400);
-  --color-intent-error-strong: var(--color-red-600);
+  --color-intent-error-strong: var(--color-red-500);
 
   /* overlay */
   --color-overlay-weak: var(--color-black-alpha-15);
@@ -29,10 +29,10 @@
   --color-overlay-light-pressed: var(--color-black-alpha-75);
   --color-overlay-dark-hover: var(--color-black-alpha-25);
   --color-overlay-dark-pressed: var(--color-black-alpha-50);
-  --color-overlay-accent: var(--color-blue-alpha-50);
-  --color-overlay-success: var(--color-green-alpha-50);
-  --color-overlay-warning: var(--color-yellow-alpha-50);
-  --color-overlay-error: var(--color-purple-alpha-50);
+  --color-overlay-accent: var(--color-blue-alpha-25);
+  --color-overlay-success: var(--color-green-alpha-25);
+  --color-overlay-warning: var(--color-yellow-alpha-25);
+  --color-overlay-error: var(--color-red-alpha-25);
 
   /* background */
   --color-background-strong: var(--color-white);
@@ -51,9 +51,9 @@
   --color-border-base: var(--color-black-alpha-50);
   --color-border-weak: var(--color-black-alpha-25);
   --color-border-extra-weak: var(--color-black-alpha-15);
-  --color-border-success: var(--color-green-alpha-400);
-  --color-border-warning: var(--color-yellow-alpha-400);
-  --color-border-error: var(--color-purple-alpha-400);
+  --color-border-success: var(--color-green-400);
+  --color-border-warning: var(--color-yellow-400);
+  --color-border-error: var(--color-red-400);
 
   /* border / inverse */
   --color-border-inverse-base: var(--color-white-alpha-50);
@@ -148,10 +148,10 @@
   --color-overlay-light-pressed: var(--color-white-alpha-75);
   --color-overlay-dark-hover: var(--color-white-alpha-25);
   --color-overlay-dark-pressed: var(--color-white-alpha-50);
-  --color-overlay-accent: var(--color-blue-alpha-50);
-  --color-overlay-success: var(--color-green-alpha-50);
-  --color-overlay-warning: var(--color-yellow-alpha-50);
-  --color-overlay-error: var(--color-purple-alpha-50);
+  --color-overlay-accent: var(--color-blue-alpha-25);
+  --color-overlay-success: var(--color-green-alpha-25);
+  --color-overlay-warning: var(--color-yellow-alpha-25);
+  --color-overlay-error: var(--color-red-alpha-25);
 
   /* background */
   --color-background-strong: var(--color-gray-990);
@@ -170,9 +170,9 @@
   --color-border-base: var(--color-white-alpha-50);
   --color-border-weak: var(--color-white-alpha-15);
   --color-border-extra-weak: var(--color-white-alpha-15);
-  --color-border-success: var(--color-green-alpha-400);
-  --color-border-warning: var(--color-yellow-alpha-400);
-  --color-border-error: var(--color-purple-alpha-400);
+  --color-border-success: var(--color-green-400);
+  --color-border-warning: var(--color-yellow-400);
+  --color-border-error: var(--color-red-400);
 
   /* border / inverse */
   --color-border-inverse-base: var(--color-black-alpha-50);
