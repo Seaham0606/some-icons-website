@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 
 interface LazyIconPreviewProps {
   path: string | undefined
+  roundPath?: string
   className?: string
   isColor?: boolean
 }
@@ -12,7 +13,7 @@ interface LazyIconPreviewProps {
  * Lazy loads IconPreview only when it enters the viewport.
  * This significantly improves performance when rendering many icons.
  */
-export function LazyIconPreview({ path, className, isColor }: LazyIconPreviewProps) {
+export function LazyIconPreview({ path, roundPath, className, isColor }: LazyIconPreviewProps) {
   const [isVisible, setIsVisible] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -56,7 +57,7 @@ export function LazyIconPreview({ path, className, isColor }: LazyIconPreviewPro
       className={cn('flex h-full w-full items-center justify-center', className)}
     >
       {isVisible ? (
-        <IconPreview path={path} className="icon-grid-preview" isColor={isColor} />
+        <IconPreview path={path} roundPath={roundPath} className="icon-grid-preview" isColor={isColor} />
       ) : (
         <div
           className="icon-grid-preview"
