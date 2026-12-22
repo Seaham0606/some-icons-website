@@ -104,7 +104,8 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
   const [svgSnippetLoading, setSvgSnippetLoading] = useState(false)
 
   // The React package ships outline and filled components only, so Color icons are SVG-only.
-  const reactUnavailable = style === 'color' || reshaped
+  const notInPackage = (selectedIcons ?? [icon]).some((ic) => ic.noReact)
+  const reactUnavailable = style === 'color' || notInPackage || reshaped
   const svgUnavailable = selectionCount > 1
   useEffect(() => {
     if (svgUnavailable && !reactUnavailable && activeSnippetTab === 'svg') {
@@ -478,7 +479,9 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
                   <p className="label-xs" style={{ color: 'var(--color-main-tertiary)' }}>
                     {reshaped
                       ? 'Your shape settings are available as SVG only. Use Download to get a ZIP of the selection.'
-                      : 'Color icons are available as SVG files only. Use Download to get a ZIP of the selection.'}
+                      : notInPackage
+                        ? 'Some of these icons are not in the React package. Use Download to get a ZIP of the selection.'
+                        : 'Color icons are available as SVG files only. Use Download to get a ZIP of the selection.'}
                   </p>
                 ) : activeSnippetTab === 'react' ? (
                   <>
