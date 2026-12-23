@@ -16,17 +16,15 @@ function Demo() {
   const [value, setValue] = useState(100)
   return (
     <Slider
-      aria-label="Roundness"
+      label="Roundness"
       min={0}
       max={200}
       value={value}
+      valueText={`${value}%`}
       onValueChange={setValue}
-      marks={[
-        { value: 0, label: "0%" },
-        { value: 100, label: "100%" },
-        { value: 200, label: "200%" },
-      ]}
-      snapWithin={6}
+      marks={[0, 100, 200]}
+      snapWithin={10}
+      resetValue={100}
     />
   )
 }

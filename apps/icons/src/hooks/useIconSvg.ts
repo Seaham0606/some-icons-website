@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useDeferredValue, useMemo } from 'react'
 import { useSvgFetch } from '@/hooks/useSvgFetch'
 import { renderVariableIcon } from '@/lib/variable-icon'
 import { useVariableStore } from '@/stores/variableStore'
@@ -11,10 +11,11 @@ export function useIconSvg(icon: Icon, style: IconStyle) {
   const file = useSvgFetch(icon.files[style])
   const data = useSvgFetch(dataPath)
   // settings only matter to variable icons, so others don't re-render with the sliders
-  const roundness = useVariableStore((s) => (isVariable ? s.roundness : 0))
-  const squircle = useVariableStore((s) => isVariable && s.squircle)
-  const smoothing = useVariableStore((s) => (isVariable ? s.smoothing : 0))
-  const stroke = useVariableStore((s) => (isVariable ? s.stroke : 0))
+  // deferred, so redrawing a grid of icons never holds up the slider being dragged
+  const roundness = useDeferredValue(useVariableStore((s) => (isVariable ? s.roundness : 0)))
+  const squircle = useDeferredValue(useVariableStore((s) => isVariable && s.squircle))
+  const smoothing = useDeferredValue(useVariableStore((s) => (isVariable ? s.smoothing : 0)))
+  const stroke = useDeferredValue(useVariableStore((s) => (isVariable ? s.stroke : 0)))
   const waiting = dataPath != null && data.data == null
 
   const rendered = useMemo(() => {
