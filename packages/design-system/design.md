@@ -142,7 +142,7 @@ Exported from `src/index.ts`:
 | Area | Components |
 |------|------------|
 | Shell | `SiteHeader`, `SiteFooter`, `Sidebar` |
-| Forms | `Input`, `InputField`, `InputSection`, `Dropdown`, `DropdownMenu`, `DropdownOption`, `SegmentedControl`, `Checkbox`, `ColorField`, `ColorSwatch` |
+| Forms | `Input`, `InputField`, `InputSection`, `Dropdown`, `DropdownMenu`, `DropdownOption`, `SegmentedControl`, `Slider`, `Checkbox`, `ColorField`, `ColorSwatch` |
 | Actions | `Button`, `BulkActionBar`, `BulkActionBarSettingsPanel` |
 | Content | `Chip`, `IconCard`, `IconGrid`, `SomeIcon` |
 

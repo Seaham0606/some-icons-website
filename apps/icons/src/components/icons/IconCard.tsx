@@ -7,7 +7,6 @@ import type { Icon } from '@/types/icon'
 import { useEffect, memo, type MouseEventHandler } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { fetchSvg } from '@/lib/api'
-import { roundPathFor } from '@/lib/icon-shape'
 
 interface IconCardProps {
   icon: Icon
@@ -81,11 +80,7 @@ export const IconCard = memo(function IconCard({
       selected={isSelected}
       infoActive={infoPanelActive}
       previewSlot={
-        <LazyIconPreview
-          path={icon.files[style]}
-          roundPath={roundPathFor(icon, style)}
-          isColor={style === 'color'}
-        />
+        <LazyIconPreview icon={icon} style={style} />
       }
       onPrimaryClick={handleCardClick}
       onSelectionToggleClick={handleSelectionToggleClick}

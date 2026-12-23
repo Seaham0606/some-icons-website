@@ -1,10 +1,12 @@
+// Copied from some-tools/icon-tool/core/corners.ts by scripts/sync-icon-core.sh. Do not edit.
 // Finds the corners that can take a radius and rounds them. Expects a normalized icon.
 //
-// A corner is where two straight lines meet at an angle: a bend in one path, or two paths
+// A corner is where two lines or curves meet at an angle: a bend in one path, or two paths
 // ending on the same point. A shape keeps its own corner when other lines only end on it,
 // as in Figma. Any other meeting of three or more branches is a junction and is never
-// adjustable. Curve corners are not handled yet.
+// adjustable. A shape's own corner that others end on must be two straight lines.
 
+import { between, fit, heading, lengthTo, pointAt, type Fit, type Side } from "./fillet.ts";
 import { dist, isDot, samePoint, type Icon, type Pt, type Seg, type Shape, type Subpath } from "./model.ts";
 
 export interface Corner extends Pt {
@@ -12,6 +14,8 @@ export interface Corner extends Pt {
   arms: [Pt, Pt];
   /** a shape's own corner that other lines end on */
   shared?: true;
+  /** one side or both is a curve */
+  curved?: true;
 }
 
 export interface Points {
@@ -22,6 +26,12 @@ export interface Points {
 
 /** A corner to round, with its radius at full roundness. */
 export interface Round extends Pt { radius: number }
+
+/** The radius every corner gets in the "round" step. */
+export const ROUND_RADIUS = 1;
+
+/** A corner's radius in the "round" step: the one set by hand, or else 1, never less than its default. */
+export const roundRadius = (radius: number, byHand?: number) => byHand ?? Math.max(radius, ROUND_RADIUS);
 
 export interface Capped extends Pt { radius: number }
 
@@ -38,7 +48,8 @@ export interface Options {
 export const IOS_SMOOTHING = 0.6;
 
 type PathShape = Extract<Shape, { kind: "path" }>;
-interface End { shape: number; sub: number; seg: number; line: boolean; other: Pt }
+/** `toward` is a point along the direction the segment leaves this end in. */
+interface End { shape: number; sub: number; seg: number; line: boolean; toward: Pt }
 
 const unit = (from: Pt, to: Pt): Pt => {
   const d = dist(from, to) || 1;
@@ -84,9 +95,11 @@ export function findPoints(icon: Icon): Points {
   };
   const segments: { from: Pt; seg: Seg }[] = [];
   const armsAt = (p: Pt, ends: End[]) => {
-    const [a, b] = ends.map((e) => unit(p, e.other));
+    const [a, b] = ends.map((e) => unit(p, e.toward));
     const dot = a.x * b.x + a.y * b.y;
-    if (Math.abs(dot) > Math.cos(Math.PI / 180)) return null; // straight on, or doubled back
+    // straight on, or doubled back. Curves get more slack: a smooth join is often a little out
+    const slack = ends.every((e) => e.line) ? 1 : 5;
+    if (Math.abs(dot) > Math.cos((slack * Math.PI) / 180)) return null;
     return [a, b].sort((m, n) => Math.atan2(m.y, m.x) - Math.atan2(n.y, n.x)) as [Pt, Pt];
   };
   /** The one bend that a single path makes here, if exactly one path bends. */
@@ -108,8 +121,13 @@ export function findPoints(icon: Icon): Points {
       sub.segs.forEach((seg, k) => {
         segments.push({ from, seg });
         const line = seg.type === "L";
-        node(from).ends.push({ shape: s, sub: j, seg: k, line, other: seg.to });
-        node(seg.to).ends.push({ shape: s, sub: j, seg: k, line, other: from });
+        // a handle of no length gives no direction, so the next point along is used
+        const along = seg.type === "C" ? [seg.c1, seg.c2, seg.to] : [seg.to];
+        const back = seg.type === "C" ? [seg.c2, seg.c1, from] : [from];
+        const out = along.find((q) => !samePoint(q, from)) ?? seg.to;
+        const into = back.find((q) => !samePoint(q, seg.to)) ?? from;
+        node(from).ends.push({ shape: s, sub: j, seg: k, line, toward: out });
+        node(seg.to).ends.push({ shape: s, sub: j, seg: k, line, toward: into });
         from = seg.to;
       });
     });
@@ -129,13 +147,13 @@ export function findPoints(icon: Icon): Points {
       continue;
     }
     out.anchors.push(p);
-    if (branches !== 2 || !ends[0].line || !ends[1].line) continue;
+    if (branches !== 2) continue;
     const arms = armsAt(p, ends);
     if (!arms) continue;
     // two separate paths can only be joined when they are plain strokes that look alike
     const [s, t] = ends.map((e) => icon.shapes[e.shape] as PathShape);
     if ((ends[0].shape !== ends[1].shape || ends[0].sub !== ends[1].sub) && (s.fill || t.fill || !sameExtra(s, t))) continue;
-    out.corners.push({ x: p.x, y: p.y, arms });
+    out.corners.push({ x: p.x, y: p.y, arms, ...(!(ends[0].line && ends[1].line) && { curved: true as const }) });
   }
   return out;
 }
@@ -278,69 +296,156 @@ function curve(at: Pt, d1: Pt, d2: Pt, r: number, smoothing: number): Curve {
   return { at, sides: [back, d2], reach, start, segs };
 }
 
-function roundSub(sub: Subpath, rounds: Round[], roundness: number, smoothing: number, capped: Capped[], curves: Curve[]): Subpath {
+/** One corner of a subpath that is to be rounded. */
+interface Want {
+  radius: number;
+  /** the sides, both running away from the corner: back along the incoming one, on along the outgoing */
+  sides: [Side, Side];
+  sweep: 0 | 1;
+  /** set when a side is a curve; otherwise the tangent of half the turn */
+  tan: number | null;
+}
+
+/** How far along each side a radius reaches, or null when it can't be drawn. */
+function reach(w: Want, r: number): [number, number] | null {
+  if (w.tan !== null) return [r * w.tan, r * w.tan];
+  const f = fit(w.sides[0], w.sides[1], r, w.sweep);
+  return f && [lengthTo(w.sides[0], f.ta), lengthTo(w.sides[1], f.tb)];
+}
+
+/** The largest radius up to `radius` whose reach stays within both rooms. */
+function largest(w: Want, rooms: [number, number]): number {
+  const fits = (r: number) => {
+    const t = reach(w, r);
+    return !!t && t[0] <= rooms[0] + 1e-6 && t[1] <= rooms[1] + 1e-6;
+  };
+  if (w.tan !== null) return Math.min(w.radius, rooms[0] / w.tan, rooms[1] / w.tan);
+  if (fits(w.radius)) return w.radius;
+  let low = 0, high = w.radius;
+  for (let i = 0; i < 20; i++) {
+    const mid = (low + high) / 2;
+    if (fits(mid)) low = mid;
+    else high = mid;
+  }
+  return low;
+}
+
+function roundSub(
+  sub: Subpath, rounds: Round[], roundness: number, smoothing: number, capped: Capped[], curves: Curve[], bends: Bend[],
+): Subpath {
   const n = sub.segs.length;
   const anchors = [sub.start, ...sub.segs.map((g) => g.to)];
   // vertex i is where segment i starts; only closed paths have one at vertex 0
-  const found = new Map<number, { tan: number; want: number; radius: number }>();
+  const found = new Map<number, Want>();
   for (let i = sub.closed ? 0 : 1; i < n; i++) {
     const before = (i - 1 + n) % n;
-    if (sub.segs[before].type !== "L" || sub.segs[i].type !== "L") continue;
+    const s = sub.segs[before], t = sub.segs[i];
+    if (s.type === "A" || t.type === "A") continue;
     const corner = rounds.find((c) => c.radius > 0 && samePoint(c, anchors[i]));
     if (!corner) continue;
-    const a = unit(anchors[i], anchors[before]), b = unit(anchors[i], anchors[i + 1]);
-    const tan = Math.tan(Math.acos(Math.max(-1, Math.min(1, a.x * b.x + a.y * b.y))) / 2);
-    found.set(i, { tan, want: corner.radius / tan, radius: corner.radius });
+    const back = reverse(anchors[before], s);
+    const sides: [Side, Side] = [{ from: anchors[i], seg: back.seg }, { from: anchors[i], seg: t }];
+    const a = heading(sides[0], 0), b = heading(sides[1], 0);
+    const turn = Math.acos(Math.max(-1, Math.min(1, -(a.x * b.x + a.y * b.y))));
+    if (turn < 1e-3 || turn > Math.PI - 1e-3) continue;
+    // travelling in is the opposite of a
+    const sweep = -a.x * b.y + a.y * b.x > 0 ? 1 : 0;
+    const straight = s.type === "L" && t.type === "L";
+    found.set(i, { radius: corner.radius, sides, sweep, tan: straight ? Math.tan(turn / 2) : null });
   }
   if (!found.size) return sub;
 
-  const length = (seg: number) => dist(anchors[seg], anchors[seg + 1]);
-  // fit at full roundness first, so that every corner then shrinks in the same proportion
-  const room = (seg: number, mine: number, theirs: number) => {
-    const other = found.get(theirs)?.want ?? 0;
-    return mine + other <= length(seg) + 1e-9 ? mine : Math.min(mine, Math.max(length(seg) - other, other ? length(seg) / 2 : length(seg)));
+  const length = (seg: number) => {
+    const g = sub.segs[seg];
+    return g.type === "L" ? dist(anchors[seg], anchors[seg + 1]) : lengthTo({ from: anchors[seg], seg: g }, 1);
   };
-  const tangent = new Map<number, number>();
-  for (const [i, { tan, want, radius }] of found) {
+  // what each corner would take of its two sides if it had them to itself
+  const alone = new Map<number, [number, number]>();
+  for (const [i, w] of found) {
+    const rooms: [number, number] = [length((i - 1 + n) % n), length(i)];
+    alone.set(i, (w.tan !== null ? reach(w, w.radius) : reach(w, largest(w, rooms))) ?? [0, 0]);
+  }
+  // fit at full roundness first, so that every corner then shrinks in the same proportion.
+  // `side` 0 is a corner's incoming side, 1 its outgoing one.
+  const room = (seg: number, mine: number, theirs: number, side: 0 | 1) => {
+    const total = length(seg);
+    const want = alone.get(mine)![side], other = alone.get(theirs)?.[1 - side] ?? 0;
+    if (want + other <= total + 1e-9) return total - other;
+    return Math.max(total - other, other ? total / 2 : total);
+  };
+  const radius = new Map<number, number>();
+  const used = new Map<number, [number, number]>();
+  for (const [i, w] of found) {
     const before = (i - 1 + n) % n;
-    const t = Math.min(want, room(before, want, before), room(i, want, (i + 1) % n));
-    if (t < want - 1e-6) capped.push({ x: anchors[i].x, y: anchors[i].y, radius: Math.round(t * tan * 10000) / 10000 });
-    else if (t > want) throw new Error(`Radius ${radius} could not be fitted.`);
-    tangent.set(i, t * roundness);
+    const r = largest(w, [room(before, i, before, 0), room(i, i, (i + 1) % n, 1)]);
+    if (r < w.radius - 1e-6) capped.push({ x: anchors[i].x, y: anchors[i].y, radius: Math.round(r * 10000) / 10000 });
+    radius.set(i, r * roundness);
+    used.set(i, reach(w, r * roundness) ?? [0, 0]);
   }
 
-  // smoothing takes what is left of each line; it gives way before the radius does
-  const extra = (seg: number, mine: number, theirs: number) => {
-    const t = tangent.get(mine)!, other = tangent.get(theirs) ?? 0;
+  // smoothing takes what is left of each line; it gives way before the radius does.
+  // Corners with a curve are always a plain arc.
+  const extra = (seg: number, mine: number, theirs: number, side: 0 | 1) => {
+    const t = used.get(mine)![side], other = used.get(theirs)?.[1 - side] ?? 0;
     const want = smoothing * (t + other);
     const left = Math.max(0, length(seg) - t - other);
     return want <= left ? smoothing * t : (left * t) / (t + other);
   };
-  const cut = new Map<number, Curve>();
-  for (const [i, { tan }] of found) {
-    const t = tangent.get(i)!;
-    if (t < 1e-6) continue;
+  /** Where each rounded corner starts and ends, what is drawn there, and how much of a curve it takes. */
+  const cut = new Map<number, { start: Pt; end: Pt; segs: Seg[]; ta: number; tb: number }>();
+  for (const [i, w] of found) {
+    const r = radius.get(i)!;
+    if (r < 1e-6 || used.get(i)![0] < 1e-6) continue;
     const before = (i - 1 + n) % n;
-    const more = smoothing ? Math.min(extra(before, i, before), extra(i, i, (i + 1) % n)) : 0;
-    const c = curve(anchors[i], unit(anchors[before], anchors[i]), unit(anchors[i], anchors[i + 1]), t * tan, more / t);
-    cut.set(i, c);
-    curves.push(c);
+    if (w.tan !== null) {
+      const t = r * w.tan;
+      const more = smoothing ? Math.min(extra(before, i, before, 0), extra(i, i, (i + 1) % n, 1)) : 0;
+      const c = curve(anchors[i], unit(anchors[before], anchors[i]), unit(anchors[i], anchors[i + 1]), r, more / t);
+      cut.set(i, { start: c.start, end: c.segs[c.segs.length - 1].to, segs: c.segs, ta: 0, tb: 0 });
+      curves.push(c);
+    } else {
+      const f = fit(w.sides[0], w.sides[1], r, w.sweep) as Fit;
+      cut.set(i, { start: f.a, end: f.b, segs: [{ type: "A", r, sweep: w.sweep, to: f.b }], ta: f.ta, tb: f.tb });
+      bends.push({ at: anchors[i], sides: w.sides, to: [f.ta, f.tb], points: [f.a, f.b] });
+    }
   }
 
-  const startOf = (i: number) => {
-    const c = cut.get(i);
-    return c ? { x: anchors[i].x + c.sides[1].x * c.reach, y: anchors[i].y + c.sides[1].y * c.reach } : anchors[i];
-  };
+  const startOf = (i: number) => cut.get(i)?.end ?? anchors[i];
   const segs: Seg[] = [];
   sub.segs.forEach((seg, i) => {
-    const c = cut.get(sub.closed ? (i + 1) % n : i + 1);
-    if (seg.type !== "L") return void segs.push(seg);
+    const near = cut.get(i), c = cut.get(sub.closed ? (i + 1) % n : i + 1);
     const from = startOf(i);
     const to = c ? c.start : anchors[i + 1];
-    if (dist(from, to) > 1e-6) segs.push({ type: "L", to });
+    if (seg.type === "L") {
+      if (dist(from, to) > 1e-6) segs.push({ type: "L", to });
+    } else if (seg.type === "C" && (near || c)) {
+      const t0 = near?.tb ?? 0, t1 = 1 - (c?.ta ?? 0);
+      if (t1 - t0 > 1e-6) segs.push(between(anchors[i], seg, t0, t1).seg);
+    } else segs.push(seg);
     if (c) segs.push(...c.segs);
   });
   return { start: startOf(0), segs, closed: sub.closed };
+}
+
+/** A rounded corner with a curve in it: the stretches that are gone and where the arc touches. */
+interface Bend { at: Pt; sides: [Side, Side]; to: [number, number]; points: [Pt, Pt] }
+
+/** Nothing is moved onto a curved corner, so anything ending on the part removed is reported. */
+function stranded(shapes: Shape[], bends: Bend[], problems: Problem[]) {
+  for (const b of bends) {
+    const gone = b.sides.map((side, k) => Array.from({ length: 65 }, (_, i) => pointAt(side, (b.to[k] * i) / 64)));
+    for (const s of shapes) {
+      if (s.kind !== "path" || !s.stroke) continue;
+      for (const sub of s.subs) {
+        if (isDot(sub) || sub.closed) continue;
+        for (const p of [sub.start, sub.segs[sub.segs.length - 1].to]) {
+          if (samePoint(p, b.at)) continue;
+          const on = gone.some((line) => line.some((q, k) => k > 0 && distanceToLine(p, line[k - 1], q) <= 0.003));
+          if (on) problems.push({ x: p.x, y: p.y, reason: "A line ends on the part of a curve that was rounded away." });
+        }
+      }
+    }
+  }
 }
 
 /** The curve as a fine polyline, for finding where a line meets it. */
@@ -449,55 +554,16 @@ export function roundCorners(
   if (!roundness || !rounds.some((c) => c.radius > 0)) return { icon, capped, problems, points: [] };
 
   const curves: Curve[] = [];
+  const bends: Bend[] = [];
   const before = chain(icon.shapes);
   const after = before.map((s): Shape =>
-    s.kind === "path" && s.stroke ? { ...s, subs: s.subs.map((sub) => roundSub(sub, rounds, roundness, smoothing, capped, curves)) } : s);
+    s.kind === "path" && s.stroke ? { ...s, subs: s.subs.map((sub) => roundSub(sub, rounds, roundness, smoothing, capped, curves, bends)) } : s);
   // copies, because re-seating edits them
   const editable = after.map((s): Shape => (s.kind === "path" ? { ...s, subs: s.subs.map((u) => ({ ...u, segs: u.segs.slice() })) } : s));
   // where the curves begin, change and end, plus the line ends moved onto them
   const points = curves.flatMap((c) => [c.start, ...c.segs.map((g) => g.to)]);
   reseat(before, editable, curves, problems, points);
+  stranded(before, bends, problems);
+  points.push(...bends.flatMap((b) => b.points));
   return { icon: { ...icon, shapes: editable }, capped, problems, points };
-}
-
-/**
- * Prepares an icon for mitred joins and square ends. Pieces that meet end to end become
- * one path, so that they get a real mitre. An end that lands on the middle of another
- * stroke is pulled back by half the width, so its square end doesn't stick out past it.
- */
-export function prepareSharp(icon: Icon, width: number): Icon {
-  const shapes = chain(icon.shapes);
-  const near = 0.1; // an end this close already looks joined
-  const landsOn = (p: Pt) =>
-    shapes.some((s) => {
-      if (!s.stroke) return false;
-      if (s.kind === "circle") return Math.abs(dist(p, { x: s.cx, y: s.cy }) - s.r) <= near;
-      return s.subs.some((sub) => !isDot(sub) && sub.segs.some((seg, i) => {
-        const from = i ? sub.segs[i - 1].to : sub.start;
-        if (seg.type === "L") return passesThrough(p, from, seg, near);
-        if (samePoint(p, from) || samePoint(p, seg.to)) return false;
-        const line = sample({ start: from, segs: [seg] } as unknown as Curve);
-        return line.some((b, k) => k > 0 && distanceToLine(p, line[k - 1], b) <= near);
-      }));
-    });
-  const pull = (end: Pt, other: Pt): Pt => {
-    if (dist(end, other) <= width / 2 || !landsOn(end)) return end;
-    const u = unit(end, other);
-    return { x: end.x + (u.x * width) / 2, y: end.y + (u.y * width) / 2 };
-  };
-  return {
-    ...icon,
-    shapes: shapes.map((s): Shape => s.kind !== "path" || !s.stroke ? s : {
-      ...s,
-      subs: s.subs.map((sub) => {
-        if (sub.closed || isDot(sub)) return sub;
-        const segs = sub.segs.slice();
-        let start = sub.start;
-        if (segs[0].type === "L") start = pull(start, segs[0].to);
-        const last = segs.length - 1;
-        if (segs[last].type === "L") segs[last] = { type: "L", to: pull(segs[last].to, last ? segs[last - 1].to : start) };
-        return { start, segs, closed: false };
-      }),
-    }),
-  };
 }

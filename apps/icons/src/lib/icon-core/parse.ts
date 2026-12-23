@@ -1,3 +1,4 @@
+// Copied from some-tools/icon-tool/core/parse.ts by scripts/sync-icon-core.sh. Do not edit.
 // Reads an SVG (as Figma exports it) into the icon model. Anything it can't keep
 // faithfully is an error or a warning, never a silent guess.
 

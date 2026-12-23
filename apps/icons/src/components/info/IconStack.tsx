@@ -1,6 +1,5 @@
 import { IconPreview } from '@/components/icons/IconPreview'
 import { cn } from '@/lib/utils'
-import { roundPathFor } from '@/lib/icon-shape'
 import { useFilterStore } from '@/stores/filterStore'
 import type { Icon } from '@/types/icon'
 import gsap from 'gsap'
@@ -253,10 +252,9 @@ export function IconStack({
             className="homepage-iconStack__card"
           >
             <IconPreview
-              path={icon.files[style]}
-              roundPath={roundPathFor(icon, style)}
+              icon={icon}
+              style={style}
               tintColor={color}
-              isColor={style === 'color'}
               className="homepage-iconStack__icon"
             />
           </div>
@@ -275,10 +273,9 @@ export function IconStack({
           className={cn('homepage-iconStack__card', 'homepage-iconStack__card--front')}
         >
           <IconPreview
-            path={frontIcon.files[style]}
-            roundPath={roundPathFor(frontIcon, style)}
+            icon={frontIcon}
+            style={style}
             tintColor={color}
-            isColor={style === 'color'}
             className="homepage-iconStack__icon"
           />
         </div>

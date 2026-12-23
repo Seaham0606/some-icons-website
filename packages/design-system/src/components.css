@@ -1528,6 +1528,115 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
   color: var(--color-main-primary);
 }
 
+/* Slider — range input with snap marks */
+.ds-slider {
+  --ds-slider-thumb: var(--size-4);
+  --ds-slider-track: var(--spacing-1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-gap-1);
+  width: 100%;
+}
+
+.ds-slider--disabled {
+  opacity: 0.5;
+}
+
+.ds-slider__input {
+  appearance: none;
+  width: 100%;
+  height: var(--ds-slider-thumb);
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ds-slider__input:disabled {
+  cursor: default;
+}
+
+.ds-slider__input::-webkit-slider-runnable-track {
+  height: var(--ds-slider-track);
+  border-radius: var(--radius-full);
+  background: linear-gradient(
+    to right,
+    var(--color-main-primary) calc(var(--ds-slider-at) * 100%),
+    var(--color-border-weak) calc(var(--ds-slider-at) * 100%)
+  );
+}
+
+.ds-slider__input::-moz-range-track {
+  height: var(--ds-slider-track);
+  border-radius: var(--radius-full);
+  background: var(--color-border-weak);
+}
+
+.ds-slider__input::-moz-range-progress {
+  height: var(--ds-slider-track);
+  border-radius: var(--radius-full);
+  background: var(--color-main-primary);
+}
+
+.ds-slider__input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--ds-slider-thumb);
+  height: var(--ds-slider-thumb);
+  margin-top: calc((var(--ds-slider-track) - var(--ds-slider-thumb)) / 2);
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--color-main-primary);
+}
+
+.ds-slider__input::-moz-range-thumb {
+  width: var(--ds-slider-thumb);
+  height: var(--ds-slider-thumb);
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--color-main-primary);
+}
+
+.ds-slider__input:focus-visible {
+  outline: none;
+}
+
+.ds-slider__input:focus-visible::-webkit-slider-thumb {
+  box-shadow: var(--shadow-focus-accent);
+}
+
+.ds-slider__input:focus-visible::-moz-range-thumb {
+  box-shadow: var(--shadow-focus-accent);
+}
+
+.ds-slider__marks {
+  position: relative;
+  height: var(--size-4);
+}
+
+/* each label lines up with the thumb centre at its value; the end labels stay inside */
+.ds-slider__mark {
+  position: absolute;
+  left: calc(var(--ds-slider-thumb) / 2 + var(--ds-slider-at) * (100% - var(--ds-slider-thumb)));
+  transform: translateX(calc(var(--ds-slider-at) * -100%));
+  margin-left: calc((var(--ds-slider-at) - 0.5) * var(--ds-slider-thumb));
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-main-tertiary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ds-slider__mark:hover:not(:disabled) {
+  color: var(--color-main-primary);
+}
+
+.ds-slider__mark:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-focus-accent);
+}
+
 /* InputField — Figma InputWrapper (80:5593): label row + content; optional 2-col row (equal fill width, gap-3, height from content) */
 .ds-inputField {
   box-sizing: border-box;

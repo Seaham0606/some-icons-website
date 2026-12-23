@@ -578,31 +578,6 @@ body {
   flex-shrink: 0;
 }
 
-/* Shape sliders: each mark sits under the thumb's centre at that value. */
-.homepage-shapeSlider {
-  --shape-thumb: 16px;
-}
-
-.homepage-shapeSlider input {
-  display: block;
-  width: 100%;
-  margin: 0;
-  accent-color: var(--color-main-primary);
-  cursor: pointer;
-}
-
-.homepage-shapeSlider__marks {
-  position: relative;
-  height: var(--size-4);
-  color: var(--color-main-tertiary);
-}
-
-.homepage-shapeSlider__marks span {
-  position: absolute;
-  left: calc(var(--shape-thumb) / 2 + var(--at) * (100% - var(--shape-thumb)));
-  transform: translateX(-50%);
-}
-
 .homepage-infoPanel-labelReset {
   margin: 0;
   padding: 0;
@@ -1594,6 +1569,17 @@ body {
 .homepage-settingsRow {
   display: flex;
   align-items: center;
+  gap: var(--spacing-gap-3);
+  padding-bottom: var(--spacing-gap-3);
+}
+
+.homepage-variableField .ds-inputField__labelRow {
+  align-self: stretch;
+}
+
+.homepage-settingsRow__variable {
+  display: flex;
+  flex-direction: column;
   gap: var(--spacing-gap-3);
   padding-bottom: var(--spacing-gap-3);
 }

@@ -1,3 +1,4 @@
+import { VariableControls } from '@/components/home/VariableControls'
 import logoSymbol from '../../assets/images/logo-some-icons-symbol.svg'
 import {
   GradientOverlay,
@@ -380,14 +381,21 @@ export default function HomePage() {
           mobileSearchOpen={mobileSearchOverlayOpen}
           settingsRowOpen={settingsRowOpen}
           settingsBottomSlot={
-            <div className="homepage-settingsRow">
-              <SegmentedControl<IconStyle>
-                options={STYLE_SEGMENT_OPTIONS}
-                value={iconStyle}
-                onChange={handleIconStyleChange}
-              />
-              <HomeThemeButton />
-            </div>
+            <>
+              <div className="homepage-settingsRow">
+                <SegmentedControl<IconStyle>
+                  options={STYLE_SEGMENT_OPTIONS}
+                  value={iconStyle}
+                  onChange={handleIconStyleChange}
+                />
+                <HomeThemeButton />
+              </div>
+              {iconStyle === 'variable' ? (
+                <div className="homepage-settingsRow__variable">
+                  <VariableControls />
+                </div>
+              ) : null}
+            </>
           }
           rightSlot={({ mobileSearchPanelId, settingsRowPanelId }) => (
             <>

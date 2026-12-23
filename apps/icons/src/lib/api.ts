@@ -1,5 +1,5 @@
 import { CDN_BASE_URL } from './constants'
-import type { Icon, IconIndex } from '@/types/icon'
+import type { IconIndex } from '@/types/icon'
 import type { ChangelogIndex } from '@/types/changelog'
 
 export async function fetchIconIndex(): Promise<IconIndex> {
@@ -7,26 +7,7 @@ export async function fetchIconIndex(): Promise<IconIndex> {
   if (!response.ok) {
     throw new Error('Failed to fetch icon index')
   }
-  const index: IconIndex = await response.json()
-  return { ...index, icons: index.icons.map(withVariable) }
-}
-
-/**
- * A variable drawing is the stroke source of the outline one, so it takes the outline
- * style's place (and filled's, where that has no drawing of its own).
- */
-function withVariable(icon: Icon): Icon {
-  const { variable, outline, filled } = icon.files
-  if (!variable) return icon
-  return {
-    ...icon,
-    noReact: !outline && !filled,
-    files: {
-      ...icon.files,
-      outline: variable,
-      filled: !filled || filled === outline ? variable : filled,
-    },
-  }
+  return response.json()
 }
 
 export async function fetchSvg(path: string): Promise<string> {

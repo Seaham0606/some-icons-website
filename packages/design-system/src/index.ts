@@ -57,6 +57,8 @@ export type {
   SegmentedControlOption,
   SegmentedControlProps,
 } from "./components/segmented-control"
+export { Slider } from "./components/slider"
+export type { SliderMark, SliderProps } from "./components/slider"
 export { Checkbox } from "./components/checkbox"
 export type { CheckboxProps } from "./components/checkbox"
 export { SomeIcon } from "./components/some-icon"

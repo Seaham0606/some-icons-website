@@ -1,19 +1,17 @@
 import { useIconSvg } from '@/hooks/useIconSvg'
 import { cn } from '@/lib/utils'
+import type { Icon, IconStyle } from '@/types/icon'
 
 interface IconPreviewProps {
-  path: string | undefined
-  /** Round data; when set, the preview follows the shape settings. */
-  roundPath?: string
+  icon: Icon
+  style: IconStyle
   className?: string
   /** Explicit tint colour for this preview. Defaults to the secondary text colour. */
   tintColor?: string
-  /** When true, renders the SVG directly without color normalization (for multi-color icons). */
-  isColor?: boolean
 }
 
-export function IconPreview({ path, roundPath, className, tintColor, isColor }: IconPreviewProps) {
-  const { data: svg, isLoading, error } = useIconSvg(path, roundPath, isColor)
+export function IconPreview({ icon, style, className, tintColor }: IconPreviewProps) {
+  const { svg, isLoading, error } = useIconSvg(icon, style)
   const resolvedTint = tintColor ?? 'var(--color-main-secondary)'
 
   if (isLoading) {
@@ -35,7 +33,9 @@ export function IconPreview({ path, roundPath, className, tintColor, isColor }: 
     )
   }
 
-  if (isColor) {
+  // Colour icons keep their own colours. Variable icons are strokes over fill="none", which the
+  // mask below would fill in, so both are placed directly.
+  if (style === 'color' || style === 'variable') {
     // Render SVG directly — strip fixed dimensions so the container controls the size
     const displaySvg = svg.replace(/<svg\b([^>]*)>/i, (_, attrs: string) =>
       `<svg${attrs.replace(/\s+(?:width|height)="[^"]*"/gi, '')} width="100%" height="100%">`,
@@ -43,6 +43,7 @@ export function IconPreview({ path, roundPath, className, tintColor, isColor }: 
     return (
       <div
         className={cn(className)}
+        style={style === 'variable' ? { color: resolvedTint } : undefined}
         dangerouslySetInnerHTML={{ __html: displaySvg }}
       />
     )
@@ -50,9 +51,8 @@ export function IconPreview({ path, roundPath, className, tintColor, isColor }: 
 
   // Normalize SVG for mask usage (ensure it works as a mask)
   const normalizedSvg = svg
-    // "none" stays: painting it would fill in the shapes of a stroked icon
-    .replace(/fill="(?!none")[^"]*"/gi, 'fill="white"')
-    .replace(/stroke="(?!none")[^"]*"/gi, 'stroke="white"')
+    .replace(/fill="[^"]*"/gi, 'fill="white"')
+    .replace(/stroke="[^"]*"/gi, 'stroke="white"')
     .replace(/currentColor/gi, 'white')
 
   const encoded = encodeURIComponent(normalizedSvg)

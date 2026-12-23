@@ -1,3 +1,4 @@
+// Copied from some-tools/icon-tool/core/model.ts by scripts/sync-icon-core.sh. Do not edit.
 // The icon model shared by the parser, the geometry and the writer. No DOM, no app code.
 
 export interface Pt { x: number; y: number }

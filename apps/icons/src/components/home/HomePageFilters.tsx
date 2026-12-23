@@ -2,6 +2,7 @@ import { getCategoryIcon, getCategoryLabel } from '@/lib/category-icons'
 import { getCategories, getCategoryCounts, useIcons } from '@/hooks/useIcons'
 import { useFilterStore } from '@/stores/filterStore'
 import type { IconStyle } from '@/types/icon'
+import { VariableControls } from '@/components/home/VariableControls'
 import {
   DropdownMenu,
   DropdownOption,
@@ -74,6 +75,7 @@ export const STYLE_SEGMENT_OPTIONS = [
   { value: 'outline' as const, label: 'Outline' },
   { value: 'filled' as const, label: 'Filled' },
   { value: 'color' as const, label: 'Color' },
+  { value: 'variable' as const, label: 'Variable' },
 ] satisfies ReadonlyArray<{ value: IconStyle; label: string }>
 
 export interface HomePageFilterStackProps {
@@ -158,6 +160,7 @@ export function HomePageFilterStack({
                 />
               }
             />
+            {iconStyle === 'variable' ? <VariableControls /> : null}
           </>
         }
       />

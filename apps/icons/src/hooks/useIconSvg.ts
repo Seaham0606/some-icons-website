@@ -1,36 +1,36 @@
 import { useMemo } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { useSvgFetch } from '@/hooks/useSvgFetch'
-import { fetchRoundData, reweightSvg, shapeSvg } from '@/lib/icon-shape'
-import { useShapeStore } from '@/stores/shapeStore'
+import { renderVariableIcon } from '@/lib/variable-icon'
+import { useVariableStore } from '@/stores/variableStore'
+import type { Icon, IconStyle } from '@/types/icon'
 
-/**
- * The SVG to show at the current shape settings: redrawn from `roundPath` when given,
- * otherwise re-weighted if it is stroke-only. `asIs` leaves it alone (color icons).
- */
-export function useIconSvg(path: string | undefined, roundPath?: string, asIs = false) {
-  const plain = useSvgFetch(path, !roundPath)
-  const round = useQuery({
-    queryKey: ['round', roundPath],
-    queryFn: () => fetchRoundData(roundPath!),
-    enabled: !!roundPath,
-    staleTime: Infinity,
-    gcTime: 1000 * 60 * 60,
-  })
-  const roundness = useShapeStore((s) => s.roundness)
-  const smoothing = useShapeStore((s) => s.smoothing)
-  const weight = useShapeStore((s) => s.weight)
+/** `fetchIconSvg` for rendering: follows the variable settings as they change. */
+export function useIconSvg(icon: Icon, style: IconStyle) {
+  const isVariable = style === 'variable'
+  const dataPath = isVariable ? icon.files.round : undefined
+  const file = useSvgFetch(icon.files[style])
+  const data = useSvgFetch(dataPath)
+  // settings only matter to variable icons, so others don't re-render with the sliders
+  const roundness = useVariableStore((s) => (isVariable ? s.roundness : 0))
+  const squircle = useVariableStore((s) => isVariable && s.squircle)
+  const smoothing = useVariableStore((s) => (isVariable ? s.smoothing : 0))
+  const stroke = useVariableStore((s) => (isVariable ? s.stroke : 0))
+  const waiting = dataPath != null && data.data == null
 
-  const shaped = useMemo(
-    () => (round.data ? shapeSvg(round.data, { roundness, smoothing, weight }) : undefined),
-    [round.data, roundness, smoothing, weight],
-  )
+  const rendered = useMemo(() => {
+    if (!file.data || waiting) return { svg: undefined }
+    if (!isVariable) return { svg: file.data }
+    try {
+      return { svg: renderVariableIcon(file.data, data.data, { roundness, squircle, smoothing, stroke }) }
+    } catch (error) {
+      console.error(`Could not draw ${icon.id}:`, error)
+      return { svg: undefined, error }
+    }
+  }, [file.data, data.data, waiting, isVariable, roundness, squircle, smoothing, stroke, icon.id])
 
-  const reweighted = useMemo(
-    () => (plain.data && !asIs ? reweightSvg(plain.data, weight) : plain.data),
-    [plain.data, asIs, weight],
-  )
-
-  if (!roundPath) return { data: reweighted, isLoading: plain.isLoading, error: plain.error }
-  return { data: shaped, isLoading: round.isLoading, error: round.error }
+  return {
+    svg: rendered.svg,
+    isLoading: file.isLoading || data.isLoading,
+    error: file.error ?? data.error ?? rendered.error,
+  }
 }

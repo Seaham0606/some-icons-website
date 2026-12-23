@@ -2,12 +2,10 @@ import { ColorHexField, ColorPresetTrigger } from '@/components/home/BulkColorPi
 import { SHOW_COLOR_PRESET_SWATCHES } from '@/lib/constants'
 import { CodeSnippet, CodeSnippetGroup } from '@/components/info/CodeSnippetGroup'
 import { IconPreviewCard } from '@/components/info/IconPreviewCard'
-import { IconShapeControls } from '@/components/info/IconShapeControls'
 import { ReactInstallModal } from '@/components/info/ReactInstallModal'
 import { ReactSnippetLazy } from '@/components/info/ReactSnippetLazy'
 import { SvgSnippetLazy } from '@/components/info/SvgSnippetLazy'
-import { DEFAULT_ICON_SHAPE, fetchShapedSvg } from '@/lib/icon-shape'
-import { useShapeSupport } from '@/hooks/useShapeSupport'
+import { fetchIconSvg } from '@/lib/icon-svg'
 import { useIcons } from '@/hooks/useIcons'
 import {
   buildReactImportStatement,
@@ -24,8 +22,8 @@ import { trackDownload, trackSnippetCopy } from '@/lib/analytics'
 import { useColorStore } from '@/stores/colorStore'
 import { useExportStore } from '@/stores/exportStore'
 import { useFilterStore } from '@/stores/filterStore'
-import { useShapeStore } from '@/stores/shapeStore'
 import { useSelectionStore } from '@/stores/selectionStore'
+import { useVariableStore } from '@/stores/variableStore'
 import type { Icon } from '@/types/icon'
 import {
   Input,
@@ -71,10 +69,6 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
   const selectedIds = useSelectionStore((s) => s.selectedIds)
   const selectionCount = useSelectionStore((s) => s.count)
   const { data: allIcons } = useIcons()
-  const roundness = useShapeStore((s) => s.roundness)
-  const smoothing = useShapeStore((s) => s.smoothing)
-  const weight = useShapeStore((s) => s.weight)
-  const shape = useMemo(() => ({ roundness, smoothing, weight }), [roundness, smoothing, weight])
 
   const selectedIcons = useMemo(() => {
     if (selectionCount <= 1 || allIcons == null) return undefined
@@ -89,13 +83,6 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
     return selectedIcons.every((ic) => ic.category === first) ? first : 'Multiple categories'
   }, [selectedIcons, icon.category])
 
-  /** Offer only the shape controls that would change what is shown or selected. */
-  const canShape = useShapeSupport(selectedIcons ?? [icon], style)
-  /** The React package has one fixed shape, so changed settings can't go into its code. */
-  const reshaped =
-    (canShape.corners && (roundness !== DEFAULT_ICON_SHAPE.roundness || smoothing !== DEFAULT_ICON_SHAPE.smoothing)) ||
-    (canShape.width && weight !== DEFAULT_ICON_SHAPE.weight)
-
   const [isDownloading, setIsDownloading] = useState(false)
   const [customExportSize, setCustomExportSize] = useState('')
   const [activeSnippetTab, setActiveSnippetTab] = useState<'react' | 'svg'>('react')
@@ -103,9 +90,9 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
   const [svgSnippetCode, setSvgSnippetCode] = useState<string>('')
   const [svgSnippetLoading, setSvgSnippetLoading] = useState(false)
 
-  // The React package ships outline and filled components only, so Color icons are SVG-only.
-  const notInPackage = (selectedIcons ?? [icon]).some((ic) => ic.noReact)
-  const reactUnavailable = style === 'color' || notInPackage || reshaped
+  // The React package ships outline and filled components only, so Color and Variable are SVG-only.
+  const isVariable = style === 'variable'
+  const reactUnavailable = style === 'color' || isVariable
   const svgUnavailable = selectionCount > 1
   useEffect(() => {
     if (svgUnavailable && !reactUnavailable && activeSnippetTab === 'svg') {
@@ -114,6 +101,10 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
       setActiveSnippetTab('svg')
     }
   }, [svgUnavailable, reactUnavailable, activeSnippetTab])
+  const roundness = useVariableStore((s) => s.roundness)
+  const squircle = useVariableStore((s) => s.squircle)
+  const smoothing = useVariableStore((s) => s.smoothing)
+  const stroke = useVariableStore((s) => s.stroke)
 
   useEffect(() => {
     if (activeSnippetTab !== 'svg') return
@@ -122,8 +113,9 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
       return
     }
     let cancelled = false
-    setSvgSnippetLoading(true)
-    fetchShapedSvg(icon, style, shape)
+    // sliders fire continuously; keep the current markup on screen while redrawing
+    if (!isVariable) setSvgSnippetLoading(true)
+    fetchIconSvg(icon, style)
       .then((svg) => {
         if (cancelled) return
         let processed = ensureViewBox(svg)
@@ -141,7 +133,7 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
         if (!cancelled) setSvgSnippetLoading(false)
       })
     return () => { cancelled = true }
-  }, [activeSnippetTab, icon, style, selectedColor, exportSize, shape])
+  }, [activeSnippetTab, icon, style, isVariable, selectedColor, exportSize, roundness, squircle, smoothing, stroke])
 
   const reactSnippetParts = useMemo(() => {
     const size = exportSize ?? DEFAULT_ICON_SIZE
@@ -297,7 +289,7 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
           if (iconsToExport.length === 0) throw new Error(`No ${style} variants selected`)
 
           const iconData = await mapWithConcurrency(iconsToExport, 8, async (ic) => {
-            const svg = await fetchShapedSvg(ic, style, shape)
+            const svg = await fetchIconSvg(ic, style)
             return { id: ic.id, svg }
           })
 
@@ -311,8 +303,7 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
             is_zip: true,
           })
         } else {
-          if (!icon.files[style]) throw new Error(`No ${style} variant for ${icon.id}`)
-          const svg = await fetchShapedSvg(icon, style, shape)
+          const svg = await fetchIconSvg(icon, style)
           const blob = await createExportBlobForIcon(svg, exportOpts)
           downloadBlob(blob, `${icon.id}.svg`)
           trackDownload({
@@ -334,7 +325,6 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
       icon,
       exportSize,
       selectedColor,
-      shape,
       style,
       sizeValid,
       setShowValidationErrors,
@@ -444,10 +434,7 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
               />
             )}
 
-            {/* Row 3: Shape — only for icons that can be redrawn */}
-            {canShape.width && <IconShapeControls corners={canShape.corners} />}
-
-            {/* Row 4: Code snippets */}
+            {/* Row 3: Code snippets */}
             <CodeSnippetGroup
               tabs={[
                 {
@@ -477,11 +464,7 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
               contentSlot={
                 reactUnavailable && svgUnavailable ? (
                   <p className="label-xs" style={{ color: 'var(--color-main-tertiary)' }}>
-                    {reshaped
-                      ? 'Your shape settings are available as SVG only. Use Download to get a ZIP of the selection.'
-                      : notInPackage
-                        ? 'Some of these icons are not in the React package. Use Download to get a ZIP of the selection.'
-                        : 'Color icons are available as SVG files only. Use Download to get a ZIP of the selection.'}
+                    {isVariable ? 'Variable' : 'Color'} icons are available as SVG files only. Use Download to get a ZIP of the selection.
                   </p>
                 ) : activeSnippetTab === 'react' ? (
                   <>
@@ -516,11 +499,6 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
                   </>
                 ) : (
                   <div className="rii-codeFrame">
-                    {reshaped && (
-                      <p className="label-xs" style={{ color: 'var(--color-main-tertiary)' }}>
-                        React code is off: the package only ships the default shape.
-                      </p>
-                    )}
                     <CodeSnippet
                       label="Markup"
                       copied={snippetCopied === 'svg'}
