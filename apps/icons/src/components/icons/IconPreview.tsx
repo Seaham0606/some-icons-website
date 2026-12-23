@@ -33,9 +33,7 @@ export function IconPreview({ icon, style, className, tintColor }: IconPreviewPr
     )
   }
 
-  // Colour icons keep their own colours. Variable icons are strokes over fill="none", which the
-  // mask below would fill in, so both are placed directly.
-  if (style === 'color' || style === 'variable') {
+  if (style === 'color') {
     // Render SVG directly — strip fixed dimensions so the container controls the size
     const displaySvg = svg.replace(/<svg\b([^>]*)>/i, (_, attrs: string) =>
       `<svg${attrs.replace(/\s+(?:width|height)="[^"]*"/gi, '')} width="100%" height="100%">`,
@@ -43,7 +41,6 @@ export function IconPreview({ icon, style, className, tintColor }: IconPreviewPr
     return (
       <div
         className={cn(className)}
-        style={style === 'variable' ? { color: resolvedTint } : undefined}
         dangerouslySetInnerHTML={{ __html: displaySvg }}
       />
     )
@@ -51,8 +48,9 @@ export function IconPreview({ icon, style, className, tintColor }: IconPreviewPr
 
   // Normalize SVG for mask usage (ensure it works as a mask)
   const normalizedSvg = svg
-    .replace(/fill="[^"]*"/gi, 'fill="white"')
-    .replace(/stroke="[^"]*"/gi, 'stroke="white"')
+    // "none" stays: painting it would fill in the shapes of a stroked (variable) icon
+    .replace(/fill="(?!none")[^"]*"/gi, 'fill="white"')
+    .replace(/stroke="(?!none")[^"]*"/gi, 'stroke="white"')
     .replace(/currentColor/gi, 'white')
 
   const encoded = encodeURIComponent(normalizedSvg)
