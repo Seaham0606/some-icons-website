@@ -1529,11 +1529,15 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
 }
 
 /* Slider — an input-shaped track with label and value inside; the range input lies invisibly on top */
+/* where a value sits; resolved on each element, as every dot has its own --ds-slider-at */
+.ds-slider,
+.ds-slider__dot {
+  --ds-slider-x: calc(var(--ds-slider-inset) + var(--ds-slider-at) * (100% - 2 * var(--ds-slider-inset)));
+}
+
 .ds-slider {
   --ds-slider-inset: var(--spacing-2);
   --ds-slider-thumb: var(--spacing-1);
-  /* the thumb's centre */
-  --ds-slider-x: calc(var(--ds-slider-inset) + var(--ds-slider-at) * (100% - 2 * var(--ds-slider-inset)));
   position: relative;
   display: flex;
   flex-shrink: 0;
@@ -1575,8 +1579,8 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
 }
 
 .ds-slider__dot {
-  width: var(--spacing-1);
-  height: var(--spacing-1);
+  width: calc(var(--spacing-1) * 1.5);
+  height: calc(var(--spacing-1) * 1.5);
   background: var(--color-main-tertiary);
 }
 

@@ -18,7 +18,7 @@ export interface SliderProps
   min: number
   max: number
   onValueChange: (value: number) => void
-  /** Values a drag sticks to when it comes close; those inside the range show as dots. */
+  /** Values a drag sticks to when it comes close; each shows as a dot. */
   marks?: readonly number[]
   /** How close (in value units) a drag has to come to a mark to stick to it. */
   snapWithin?: number
@@ -86,7 +86,7 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
     >
       <span className="ds-slider__fill" aria-hidden />
       {marks
-        ?.filter((mark) => mark > min && mark < max)
+        ?.filter((mark) => mark >= min && mark <= max)
         .map((mark) => (
           <span key={mark} className="ds-slider__dot" style={position(mark)} aria-hidden />
         ))}
