@@ -70,7 +70,7 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
       const thumb = inset + at * track
       const left = thumb - gap - text.offsetWidth >= inset
       text.dataset.side = left ? "left" : "right"
-      const start = left ? thumb - gap - text.offsetWidth : thumb + gap
+      const start = left ? thumb - gap - text.offsetWidth : thumb + inset + 8
       element.querySelectorAll<HTMLElement>(".ds-slider__mark").forEach((mark) => {
         const x = inset + Number(mark.style.getPropertyValue("--ds-slider-at")) * track
         mark.style.visibility = x > start - gap && x < start + text.offsetWidth + gap ? "hidden" : ""
