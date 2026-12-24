@@ -56,7 +56,8 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
   const at = (value - min) / (max - min)
   const snapped = marks?.includes(value) ?? false
 
-  // The value sits left of the thumb, or right of it where the left has no room. Measured again when the slider gets a width (a panel opening).
+  // The value sits left of the thumb, or right of it where the left has no room; a mark it
+  // would cover is hidden. Measured again when the slider gets a width (a panel opening).
   React.useLayoutEffect(() => {
     const element = root.current
     const text = readout.current
@@ -69,12 +70,17 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
       const thumb = inset + at * track
       const left = thumb - gap - text.offsetWidth >= inset
       text.dataset.side = left ? "left" : "right"
+      const start = left ? thumb - gap - text.offsetWidth : thumb + inset + 8
+      element.querySelectorAll<HTMLElement>(".ds-slider__mark").forEach((mark) => {
+        const x = inset + Number(mark.style.getPropertyValue("--ds-slider-at")) * track
+        mark.style.visibility = x > start - gap && x < start + text.offsetWidth + gap ? "hidden" : ""
+      })
     }
     place()
     const observer = new ResizeObserver(place)
     observer.observe(element)
     return () => observer.disconnect()
-  }, [at, valueText])
+  }, [at, valueText, marks])
 
   // GSAP owns --ds-slider-at on the root: it eases after the pointer, and springs onto a mark
   React.useLayoutEffect(() => {
