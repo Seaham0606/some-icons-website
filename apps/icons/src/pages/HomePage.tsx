@@ -1,3 +1,4 @@
+import { VariableControls } from '@/components/home/VariableControls'
 import logoSymbol from '../../assets/images/logo-some-icons-symbol.svg'
 import {
   GradientOverlay,
@@ -9,6 +10,7 @@ import {
   HomeCategoryList,
   HomePageFilterStack,
   STYLE_SEGMENT_OPTIONS,
+  styleSegment,
 } from '@/components/home/HomePageFilters'
 import { PageContent } from '@/components/layout'
 import { useSelectionStore } from '@/stores/selectionStore'
@@ -380,14 +382,24 @@ export default function HomePage() {
           mobileSearchOpen={mobileSearchOverlayOpen}
           settingsRowOpen={settingsRowOpen}
           settingsBottomSlot={
-            <div className="homepage-settingsRow">
-              <SegmentedControl<IconStyle>
-                options={STYLE_SEGMENT_OPTIONS}
-                value={iconStyle}
-                onChange={handleIconStyleChange}
-              />
-              <HomeThemeButton />
-            </div>
+            <>
+              <div className="homepage-settingsRow">
+                <SegmentedControl<IconStyle>
+                  options={STYLE_SEGMENT_OPTIONS}
+                  value={styleSegment(iconStyle)}
+                  onChange={(next) => {
+                    if (next !== styleSegment(iconStyle)) handleIconStyleChange(next)
+                  }}
+                />
+                <HomeThemeButton />
+              </div>
+              <div className="homepage-settingsRow__variable">
+                <VariableControls
+                  iconStyle={iconStyle}
+                  onIconStyleChange={handleIconStyleChange}
+                />
+              </div>
+            </>
           }
           rightSlot={({ mobileSearchPanelId, settingsRowPanelId }) => (
             <>

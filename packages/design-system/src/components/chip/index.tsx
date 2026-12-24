@@ -7,6 +7,7 @@ export type ChipVariant =
   | "neutral"
   | "strong"
   | "accent"
+  | "discovery"
   | "success"
   | "warning"
   | "error"

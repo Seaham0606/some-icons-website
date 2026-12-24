@@ -1,17 +1,17 @@
-import { useSvgFetch } from '@/hooks/useSvgFetch'
+import { useIconSvg } from '@/hooks/useIconSvg'
 import { cn } from '@/lib/utils'
+import type { Icon, IconStyle } from '@/types/icon'
 
 interface IconPreviewProps {
-  path: string | undefined
+  icon: Icon
+  style: IconStyle
   className?: string
   /** Explicit tint colour for this preview. Defaults to the secondary text colour. */
   tintColor?: string
-  /** When true, renders the SVG directly without color normalization (for multi-color icons). */
-  isColor?: boolean
 }
 
-export function IconPreview({ path, className, tintColor, isColor }: IconPreviewProps) {
-  const { data: svg, isLoading, error } = useSvgFetch(path)
+export function IconPreview({ icon, style, className, tintColor }: IconPreviewProps) {
+  const { svg, isLoading, error } = useIconSvg(icon, style)
   const resolvedTint = tintColor ?? 'var(--color-main-secondary)'
 
   if (isLoading) {
@@ -33,7 +33,7 @@ export function IconPreview({ path, className, tintColor, isColor }: IconPreview
     )
   }
 
-  if (isColor) {
+  if (style === 'color') {
     // Render SVG directly — strip fixed dimensions so the container controls the size
     const displaySvg = svg.replace(/<svg\b([^>]*)>/i, (_, attrs: string) =>
       `<svg${attrs.replace(/\s+(?:width|height)="[^"]*"/gi, '')} width="100%" height="100%">`,
@@ -48,8 +48,9 @@ export function IconPreview({ path, className, tintColor, isColor }: IconPreview
 
   // Normalize SVG for mask usage (ensure it works as a mask)
   const normalizedSvg = svg
-    .replace(/fill="[^"]*"/gi, 'fill="white"')
-    .replace(/stroke="[^"]*"/gi, 'stroke="white"')
+    // "none" stays: painting it would fill in the shapes of a stroked (variable) icon
+    .replace(/fill="(?!none")[^"]*"/gi, 'fill="white"')
+    .replace(/stroke="(?!none")[^"]*"/gi, 'stroke="white"')
     .replace(/currentColor/gi, 'white')
 
   const encoded = encodeURIComponent(normalizedSvg)

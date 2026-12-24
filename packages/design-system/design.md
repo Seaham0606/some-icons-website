@@ -103,7 +103,7 @@ Defined in `src/tokens/semantic.css`. They **remap under** `[data-theme="dark"]`
 
 **Buttons**
 
-- Gradient fills: `--button-gradient-primary`, `--button-gradient-secondary`, `--button-gradient-tertiary`, `--button-gradient-inverse` (swap in dark theme)
+- Button fills: `--button-fill-primary`, `--button-fill-secondary`, `--button-fill-tertiary`, `--button-fill-inverse` — solid colours, no gradient or border (swap in dark theme)
 
 **Focus**
 
@@ -142,7 +142,7 @@ Exported from `src/index.ts`:
 | Area | Components |
 |------|------------|
 | Shell | `SiteHeader`, `SiteFooter`, `Sidebar` |
-| Forms | `Input`, `InputField`, `InputSection`, `Dropdown`, `DropdownMenu`, `DropdownOption`, `SegmentedControl`, `Checkbox`, `ColorField`, `ColorSwatch` |
+| Forms | `Input`, `InputField`, `InputSection`, `Dropdown`, `DropdownMenu`, `DropdownOption`, `SegmentedControl`, `Slider`, `Checkbox`, `Switch`, `FeatureSwitch`, `Alert`, `Scroller`, `ColorField`, `ColorSwatch` |
 | Actions | `Button`, `BulkActionBar`, `BulkActionBarSettingsPanel` |
 | Content | `Chip`, `IconCard`, `IconGrid`, `SomeIcon` |
 

@@ -1,18 +1,19 @@
 import { useState, useEffect, useRef } from 'react'
 import { IconPreview } from './IconPreview'
 import { cn } from '@/lib/utils'
+import type { Icon, IconStyle } from '@/types/icon'
 
 interface LazyIconPreviewProps {
-  path: string | undefined
+  icon: Icon
+  style: IconStyle
   className?: string
-  isColor?: boolean
 }
 
 /**
  * Lazy loads IconPreview only when it enters the viewport.
  * This significantly improves performance when rendering many icons.
  */
-export function LazyIconPreview({ path, className, isColor }: LazyIconPreviewProps) {
+export function LazyIconPreview({ icon, style, className }: LazyIconPreviewProps) {
   const [isVisible, setIsVisible] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -56,7 +57,7 @@ export function LazyIconPreview({ path, className, isColor }: LazyIconPreviewPro
       className={cn('flex h-full w-full items-center justify-center', className)}
     >
       {isVisible ? (
-        <IconPreview path={path} className="icon-grid-preview" isColor={isColor} />
+        <IconPreview icon={icon} style={style} className="icon-grid-preview" />
       ) : (
         <div
           className="icon-grid-preview"

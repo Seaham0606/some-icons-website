@@ -1,4 +1,3 @@
-import { ActionChip } from '@/components/info/ActionChip'
 import { IconWireframe } from '@/components/info/IconWireframe'
 import type { Icon } from '@/types/icon'
 import { Chip, InputSection } from 'design-system'
@@ -10,8 +9,6 @@ export interface IconPreviewCardProps {
   selectionCount: number
   selectionCategoryLabel: string
   selectedIcons?: Icon[]
-  isDownloading: boolean
-  onDownload: () => void
   className?: string
 }
 
@@ -21,8 +18,6 @@ export function IconPreviewCard({
   selectionCount,
   selectionCategoryLabel,
   selectedIcons,
-  isDownloading,
-  onDownload,
   className,
 }: IconPreviewCardProps) {
   return (
@@ -65,13 +60,6 @@ export function IconPreviewCard({
               {selectionCategoryLabel}
             </Chip>
           </div>
-
-          <ActionChip
-            data-slot="infoPanel-download-chip"
-            busy={isDownloading}
-            selectionCount={selectionCount}
-            onDownload={onDownload}
-          />
         </div>
       }
     />

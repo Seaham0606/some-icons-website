@@ -27,7 +27,7 @@ export function IconGrid({
   const { isLoading, error } = useIcons()
   const filteredIcons = useFilteredGridIcons()
   const category = useFilterStore((s) => s.category)
-  const style = useFilterStore((s) => s.style)
+  const style = useFilterStore((s) => s.gridStyle)
   const gridRef = useRef<HTMLDivElement>(null)
   useGridReveal(
     gridRef,

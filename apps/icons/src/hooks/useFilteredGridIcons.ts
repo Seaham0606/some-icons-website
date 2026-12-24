@@ -25,7 +25,7 @@ export function useFilteredGridIcons(): Icon[] {
   const { data: icons } = useIcons()
   const searchQuery = useFilterStore((state) => state.searchQuery)
   const category = useFilterStore((state) => state.category)
-  const style = useFilterStore((state) => state.style)
+  const style = useFilterStore((state) => state.gridStyle)
 
   return useMemo(() => {
     if (!icons) return []
