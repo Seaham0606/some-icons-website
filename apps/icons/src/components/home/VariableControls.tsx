@@ -1,12 +1,22 @@
 import { useVariableStore, VARIABLE_DEFAULTS } from '@/stores/variableStore'
 import { Checkbox, InputField, Slider } from 'design-system'
 
+type Setting = 'roundness' | 'smoothing' | 'stroke'
+
+/** The snap points of each setting, by percentage. On one, its name shows instead of the number. */
+const SNAP_NAMES: Record<Setting, Readonly<Record<number, string>>> = {
+  roundness: { 0: 'Crisp', 100: 'Default', 200: 'Round' },
+  smoothing: { 0: 'None', 60: 'Default', 100: 'Max' },
+  stroke: { 75: 'Light', 100: 'Regular', 125: 'Heavy', 150: 'Extra heavy' },
+}
+
+const readout = (setting: Setting, value: number) => SNAP_NAMES[setting][value] ?? `${value}%`
+
 interface SettingProps {
-  setting: 'roundness' | 'smoothing' | 'stroke'
+  setting: Setting
   label: string
   min: number
   max: number
-  marks: readonly number[]
   snapWithin: number
 }
 
@@ -18,8 +28,9 @@ function SettingSlider({ setting, ...props }: SettingProps) {
   return (
     <Slider
       {...props}
+      marks={Object.keys(SNAP_NAMES[setting]).map(Number)}
       value={value}
-      valueText={`${value}%`}
+      valueText={readout(setting, value)}
       resetValue={VARIABLE_DEFAULTS[setting]}
       onValueChange={(next) => set({ [setting]: next })}
     />
@@ -29,7 +40,7 @@ function SettingSlider({ setting, ...props }: SettingProps) {
 /** The setting's value, in the label row and as quiet as the label. */
 function SettingValue({ setting }: Pick<SettingProps, 'setting'>) {
   const value = useVariableStore((s) => s[setting])
-  return <span className="ds-inputField__label label-xs homepage-variableValue">{value}%</span>
+  return <span className="ds-inputField__label label-xs homepage-variableValue">{readout(setting, value)}</span>
 }
 
 /** A slider under its label, laid out as the Style field is. */
@@ -70,7 +81,6 @@ function SquircleField() {
           label="Smoothing"
           min={0}
           max={100}
-          marks={[0, 60, 100]}
           snapWithin={5}
         />
       }
@@ -86,7 +96,6 @@ export function VariableControls() {
         label="Roundness"
         min={0}
         max={200}
-        marks={[0, 100, 200]}
         snapWithin={10}
       />
       <SquircleField />
@@ -95,7 +104,6 @@ export function VariableControls() {
         label="Stroke"
         min={75}
         max={150}
-        marks={[75, 100, 125, 150]}
         snapWithin={3}
       />
     </>

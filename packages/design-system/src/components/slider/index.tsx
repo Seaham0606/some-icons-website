@@ -68,12 +68,12 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
     gsap.to(element, {
       "--ds-slider-at": at,
       duration: snapped ? 0.35 : 0.15,
-      ease: snapped ? "back.out(1.6)" : "power2.out",
+      ease: snapped ? "back.out(1.1)" : "power2.out",
       overwrite: true,
     })
     const thumb = element.querySelector(".ds-slider__thumb")
     if (snapped && thumb) {
-      gsap.fromTo(thumb, { scaleY: 1.18 }, { scaleY: 1, duration: 0.35, ease: "power2.out", overwrite: true })
+      gsap.fromTo(thumb, { scaleY: 1.08 }, { scaleY: 1, duration: 0.35, ease: "power2.out", overwrite: true })
     }
   }, [at, snapped])
 
