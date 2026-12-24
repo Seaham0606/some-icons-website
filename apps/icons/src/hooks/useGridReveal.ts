@@ -2,8 +2,17 @@ import gsap from 'gsap'
 import { EASE_OUT, MOTION_S } from '@/lib/motion'
 import { useLayoutEffect, type RefObject } from 'react'
 
-/** Only the first cards are animated; the rest are off-screen or too many to tween cheaply. */
-const MAX_ANIMATED_CARDS = 60
+/** The longest the last card waits to start, however many are on screen. */
+const MAX_STAGGER_S = 0.48
+const STAGGER_S = 0.008
+
+/** Cards in the window. The rest are not seen arriving, and too many to tween cheaply. */
+function visibleCards(grid: HTMLElement) {
+  return Array.from(grid.children).filter((card) => {
+    const { top, bottom } = card.getBoundingClientRect()
+    return bottom > 0 && top < window.innerHeight
+  })
+}
 
 /**
  * Light staggered fade-up for grid cards. Plays when `revealKey` changes (e.g. category or style)
@@ -19,7 +28,7 @@ export function useGridReveal(
     if (!ready || !grid) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-    const cards = Array.from(grid.children).slice(0, MAX_ANIMATED_CARDS)
+    const cards = visibleCards(grid)
     if (cards.length === 0) return
 
     const tween = gsap.fromTo(
@@ -30,7 +39,7 @@ export function useGridReveal(
         y: 0,
         duration: MOTION_S.base,
         ease: EASE_OUT,
-        stagger: 0.008,
+        stagger: { amount: Math.min(MAX_STAGGER_S, (cards.length - 1) * STAGGER_S) },
         clearProps: 'opacity,transform',
       },
     )
