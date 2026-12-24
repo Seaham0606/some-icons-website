@@ -73,8 +73,8 @@ export function VariableControls() {
         setting="stroke"
         label="Stroke"
         min={75}
-        max={125}
-        marks={[75, 100, 125]}
+        max={150}
+        marks={[75, 100, 125, 150]}
         snapWithin={3}
       />
     </>

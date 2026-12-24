@@ -11,7 +11,7 @@ export interface VariableSettings {
   squircle: boolean
   /** Corner smoothing (squircle), 0 to 100. */
   smoothing: number
-  /** Stroke width as a percentage of 1px at the 16px drawing size. */
+  /** Stroke width as a percentage of 1px at the 16px drawing size, 75 to 150. */
   stroke: number
 }
 
