@@ -1577,16 +1577,6 @@ body {
   align-self: stretch;
 }
 
-.homepage-variableValue {
-  font-variant-numeric: tabular-nums;
-}
-
-.homepage-variableTrailing {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-gap-3);
-}
-
 .homepage-settingsRow__variable {
   display: flex;
   flex-direction: column;

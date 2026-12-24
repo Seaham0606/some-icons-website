@@ -1538,6 +1538,8 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
 .ds-slider {
   --ds-slider-inset: var(--spacing-3);
   --ds-slider-thumb: var(--spacing-1);
+  /* from the thumb's centre to the value */
+  --ds-slider-gap: 10px;
   position: relative;
   flex-shrink: 0;
   box-sizing: border-box;
@@ -1585,6 +1587,21 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
 
 .ds-slider__thumb {
   background: var(--color-main-primary);
+}
+
+/* rides with the thumb */
+.ds-slider__value {
+  position: absolute;
+  top: 50%;
+  left: var(--ds-slider-x);
+  transform: translate(calc(-100% - var(--ds-slider-gap)), -50%);
+  color: var(--color-main-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ds-slider__value[data-side="right"] {
+  transform: translate(var(--ds-slider-gap), -50%);
 }
 
 /* inset so the native thumb's centre travels exactly where the drawn one does */

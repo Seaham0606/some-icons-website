@@ -13,7 +13,7 @@ export interface SliderProps
   /** Names the control. Not drawn: put a visible one above, as with `InputField`. */
   label: string
   value: number
-  /** How the value reads out. Not drawn: show it beside the label. @default the value */
+  /** How the value reads out, drawn beside the thumb. @default the value */
   valueText?: string
   min: number
   max: number
@@ -50,10 +50,37 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
   const dragging = React.useRef(false)
   const root = React.useRef<HTMLDivElement>(null)
   const placed = React.useRef(false)
+  const readout = React.useRef<HTMLSpanElement>(null)
   const position = (v: number) => ({ "--ds-slider-at": (v - min) / (max - min) }) as React.CSSProperties
 
   const at = (value - min) / (max - min)
   const snapped = marks?.includes(value) ?? false
+
+  // The value sits left of the thumb, or right of it where the left has no room; a mark it
+  // would cover is hidden. Measured again when the slider gets a width (a panel opening).
+  React.useLayoutEffect(() => {
+    const element = root.current
+    const text = readout.current
+    if (!element || !text) return
+    const place = () => {
+      const style = getComputedStyle(element)
+      const inset = parseFloat(style.getPropertyValue("--ds-slider-inset"))
+      const gap = parseFloat(style.getPropertyValue("--ds-slider-gap"))
+      const track = element.clientWidth - 2 * inset
+      const thumb = inset + at * track
+      const left = thumb - gap - text.offsetWidth >= inset
+      text.dataset.side = left ? "left" : "right"
+      const start = left ? thumb - gap - text.offsetWidth : thumb + gap
+      element.querySelectorAll<HTMLElement>(".ds-slider__mark").forEach((mark) => {
+        const x = inset + Number(mark.style.getPropertyValue("--ds-slider-at")) * track
+        mark.style.visibility = x > start - gap && x < start + text.offsetWidth + gap ? "hidden" : ""
+      })
+    }
+    place()
+    const observer = new ResizeObserver(place)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [at, valueText, marks])
 
   // GSAP owns --ds-slider-at on the root: it eases after the pointer, and springs onto a mark
   React.useLayoutEffect(() => {
@@ -89,6 +116,9 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
         .map((mark) => (
           <span key={mark} className="ds-slider__mark" style={position(mark)} aria-hidden />
         ))}
+      <span ref={readout} className="ds-slider__value label-sm" aria-hidden>
+        {valueText}
+      </span>
       <span className="ds-slider__thumb" aria-hidden />
       <input
         step={1}
