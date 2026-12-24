@@ -2583,7 +2583,7 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
   left: 50%;
   top: calc(100% + var(--spacing-1));
   z-index: 2;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--ds-iconCard-hover-shift, 0px)));
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--ds-motion-base) var(--ds-motion-ease);

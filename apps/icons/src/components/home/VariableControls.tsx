@@ -82,6 +82,13 @@ export function VariableControls() {
   return (
     <>
       <SettingField
+        setting="stroke"
+        label="Stroke"
+        min={75}
+        max={150}
+        snapWithin={3}
+      />
+      <SettingField
         setting="roundness"
         label="Roundness"
         min={0}
@@ -89,13 +96,6 @@ export function VariableControls() {
         snapWithin={10}
       />
       <SquircleField />
-      <SettingField
-        setting="stroke"
-        label="Stroke"
-        min={75}
-        max={150}
-        snapWithin={3}
-      />
     </>
   )
 }
