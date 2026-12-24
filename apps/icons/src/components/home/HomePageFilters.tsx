@@ -19,7 +19,10 @@ export function HomeCategoryList({
 }: {
   listClassName?: string
 }) {
-  const { data: icons } = useIcons()
+  const { data: allIcons } = useIcons()
+  const style = useFilterStore((s) => s.style)
+  // only what exists in the style on screen: its categories, and counts to match
+  const icons = allIcons?.filter((icon) => icon.files[style])
   const categories = getCategories(icons)
   const counts = getCategoryCounts(icons)
   const category = useFilterStore((s) => s.category)
@@ -34,6 +37,12 @@ export function HomeCategoryList({
     }, 0)
     return () => window.clearTimeout(id)
   }, [category])
+
+  // the chosen category may have nothing in the style just switched to
+  const gone = icons != null && category !== 'all' && !categories.includes(category)
+  useEffect(() => {
+    if (gone) setCategory('all')
+  }, [gone, setCategory])
 
   const allCategories = ['all', ...categories]
 

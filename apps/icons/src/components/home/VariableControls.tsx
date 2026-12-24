@@ -26,6 +26,11 @@ function SettingSlider({ setting, ...props }: SettingProps) {
   )
 }
 
+/** A slider under its label, laid out as the Style field is. */
+function SettingField(props: SettingProps) {
+  return <InputField label={props.label} contentSlot={<SettingSlider {...props} />} />
+}
+
 /** Squircle is switched on with a checkbox; the slider only shows while it is on. */
 function SquircleField() {
   const squircle = useVariableStore((s) => s.squircle)
@@ -60,7 +65,7 @@ function SquircleField() {
 export function VariableControls() {
   return (
     <>
-      <SettingSlider
+      <SettingField
         setting="roundness"
         label="Roundness"
         min={0}
@@ -69,7 +74,7 @@ export function VariableControls() {
         snapWithin={10}
       />
       <SquircleField />
-      <SettingSlider
+      <SettingField
         setting="stroke"
         label="Stroke"
         min={75}

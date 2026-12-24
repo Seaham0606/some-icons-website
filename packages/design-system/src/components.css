@@ -1528,7 +1528,7 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
   color: var(--color-main-primary);
 }
 
-/* Slider — an input-shaped track with label and value inside; the range input lies invisibly on top */
+/* Slider — an input-shaped track with its value inside; the range input lies invisibly on top */
 /* where a value sits; resolved on each element, as every dot has its own --ds-slider-at */
 .ds-slider,
 .ds-slider__dot {
@@ -1542,11 +1542,11 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: var(--spacing-gap-3);
   box-sizing: border-box;
   width: 100%;
-  height: var(--size-10);
+  height: var(--size-12);
   padding: 0 var(--spacing-4);
   overflow: hidden;
   border: var(--border-width-thin, 1px) solid var(--color-border-weak);
@@ -1596,7 +1596,6 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
   color: var(--color-main-primary);
 }
 
-.ds-slider__label,
 .ds-slider__value {
   position: relative;
   color: var(--color-main-secondary);
@@ -1630,12 +1629,12 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
 .ds-slider__input::-webkit-slider-thumb {
   appearance: none;
   width: var(--ds-slider-thumb);
-  height: var(--size-10);
+  height: var(--size-12);
 }
 
 .ds-slider__input::-moz-range-thumb {
   width: var(--ds-slider-thumb);
-  height: var(--size-10);
+  height: var(--size-12);
   border: none;
 }
 

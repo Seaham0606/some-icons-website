@@ -10,7 +10,7 @@ export interface SliderProps
     "type" | "className" | "children" | "value" | "min" | "max" | "onChange"
   > {
   className?: string
-  /** Shown inside the track, on the left. Also names the control. */
+  /** Names the control. Not drawn: put a visible one above, as with `InputField`. */
   label: string
   value: number
   /** Shown inside the track, on the right. @default the value */
@@ -27,7 +27,7 @@ export interface SliderProps
 }
 
 /**
- * Slider — an input-shaped track with its label and value inside, over a native range input. Values between
+ * Slider — an input-shaped track with its value inside, over a native range input. Values between
  * marks stay selectable, and the keyboard never snaps, so arrow keys can step off a mark.
  */
 export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function Slider(
@@ -90,9 +90,6 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
         .map((mark) => (
           <span key={mark} className="ds-slider__dot" style={position(mark)} aria-hidden />
         ))}
-      <span className="ds-slider__label label-sm" aria-hidden>
-        {label}
-      </span>
       <span className="ds-slider__value label-sm" aria-hidden>
         {valueText}
       </span>
