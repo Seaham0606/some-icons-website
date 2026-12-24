@@ -1,6 +1,7 @@
 // Draws a variable icon at the chosen roundness, corner smoothing and stroke width.
 
 import { findPoints, roundCorners, roundRadius, type Corner } from './icon-core/corners'
+import { heavyAt, moveIcon, movedPoint, type Move } from './icon-core/heavy'
 import { parseSvg } from './icon-core/parse'
 import { toSvg } from './icon-core/write'
 
@@ -24,22 +25,26 @@ export function renderVariableIcon(
   { roundness, squircle, smoothing, stroke }: VariableSettings,
 ): string {
   const data = dataJson
-    ? (JSON.parse(dataJson) as { svg: string; corners: SavedCorner[] })
+    ? (JSON.parse(dataJson) as { svg: string; corners: SavedCorner[]; heavy?: Move[] })
     : undefined
-  const icon = parseSvg(data?.svg ?? svg)
+  // write.ts takes a font-like weight: 400 is 1px and each step of 1 is 0.0025px
+  const weight = 400 + (stroke - 100) * 4
+  // some icons move points apart as the stroke gets heavier
+  const moves = data?.heavy ?? []
+  const t = heavyAt(weight)
+  const drawn = parseSvg(data?.svg ?? svg)
+  const icon = moveIcon(drawn, moves, t)
   // without a data file there is no default rounding, only the round step
   const corners: SavedCorner[] =
-    data?.corners ?? findPoints(icon).corners.map((c) => ({ ...c, radius: 0 }))
+    data?.corners ?? findPoints(drawn).corners.map((c) => ({ ...c, radius: 0 }))
   const at = roundness / 100
   const rounds = corners.map((c) => ({
-    x: c.x,
-    y: c.y,
+    ...movedPoint(c, moves, t),
     radius:
       at <= 1
         ? c.radius * at
         : c.radius + (roundRadius(c.radius, c.round) - c.radius) * (at - 1),
   }))
   const rounded = roundCorners(icon, rounds, { smoothing: squircle ? smoothing / 100 : 0 })
-  // write.ts takes a font-like weight: 400 is 1px and each step of 1 is 0.0025px
-  return toSvg(rounded.icon, 400 + (stroke - 100) * 4)
+  return toSvg(rounded.icon, weight)
 }
