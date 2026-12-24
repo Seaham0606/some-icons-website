@@ -6,7 +6,7 @@ type Setting = 'roundness' | 'smoothing' | 'stroke'
 /** The snap points of each setting, by percentage. On one, its name shows instead of the number. */
 const SNAP_NAMES: Record<Setting, Readonly<Record<number, string>>> = {
   roundness: { 0: 'Crisp', 100: 'Default', 200: 'Round' },
-  smoothing: { 0: 'None', 60: 'Default', 100: 'Max' },
+  smoothing: { 0: 'None', 60: 'iOS', 100: 'Max' },
   stroke: { 75: 'Light', 100: 'Regular', 125: 'Heavy', 150: 'Extra heavy' },
 }
 
@@ -56,10 +56,10 @@ function SquircleField() {
   return (
     <InputField
       className="homepage-variableField"
-      label="Squircle"
+      label="Corner smoothing"
       labelTrailingSlot={
         <Checkbox
-          aria-label="Squircle"
+          aria-label="Corner smoothing"
           checked={squircle}
           onChange={(e) => set({ squircle: e.target.checked })}
         />
@@ -68,7 +68,7 @@ function SquircleField() {
       contentSlot={
         <SettingSlider
           setting="smoothing"
-          label="Smoothing"
+          label="Corner smoothing"
           min={0}
           max={100}
           snapWithin={5}
