@@ -26,9 +26,22 @@ function SettingSlider({ setting, ...props }: SettingProps) {
   )
 }
 
+/** The setting's value, in the label row and as quiet as the label. */
+function SettingValue({ setting }: Pick<SettingProps, 'setting'>) {
+  const value = useVariableStore((s) => s[setting])
+  return <span className="ds-inputField__label label-xs homepage-variableValue">{value}%</span>
+}
+
 /** A slider under its label, laid out as the Style field is. */
 function SettingField(props: SettingProps) {
-  return <InputField label={props.label} contentSlot={<SettingSlider {...props} />} />
+  return (
+    <InputField
+      className="homepage-variableField"
+      label={props.label}
+      labelTrailingSlot={<SettingValue setting={props.setting} />}
+      contentSlot={<SettingSlider {...props} />}
+    />
+  )
 }
 
 /** Squircle is switched on with a checkbox; the slider only shows while it is on. */
@@ -41,11 +54,14 @@ function SquircleField() {
       className="homepage-variableField"
       label="Squircle"
       labelTrailingSlot={
-        <Checkbox
-          aria-label="Squircle"
-          checked={squircle}
-          onChange={(e) => set({ squircle: e.target.checked })}
-        />
+        <span className="homepage-variableTrailing">
+          {squircle ? <SettingValue setting="smoothing" /> : null}
+          <Checkbox
+            aria-label="Squircle"
+            checked={squircle}
+            onChange={(e) => set({ squircle: e.target.checked })}
+          />
+        </span>
       }
       showContentSlot={squircle}
       contentSlot={

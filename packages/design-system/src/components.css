@@ -1528,26 +1528,21 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
   color: var(--color-main-primary);
 }
 
-/* Slider — an input-shaped track with its value inside; the range input lies invisibly on top */
-/* where a value sits; resolved on each element, as every dot has its own --ds-slider-at */
+/* Slider — an input-shaped track; the range input lies invisibly on top */
+/* where a value sits; resolved on each element, as every mark has its own --ds-slider-at */
 .ds-slider,
-.ds-slider__dot {
+.ds-slider__mark {
   --ds-slider-x: calc(var(--ds-slider-inset) + var(--ds-slider-at) * (100% - 2 * var(--ds-slider-inset)));
 }
 
 .ds-slider {
-  --ds-slider-inset: var(--spacing-2);
+  --ds-slider-inset: var(--spacing-3);
   --ds-slider-thumb: var(--spacing-1);
   position: relative;
-  display: flex;
   flex-shrink: 0;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--spacing-gap-3);
   box-sizing: border-box;
   width: 100%;
   height: var(--size-12);
-  padding: 0 var(--spacing-4);
   overflow: hidden;
   border: var(--border-width-thin, 1px) solid var(--color-border-weak);
   border-radius: var(--radius-lg);
@@ -1562,48 +1557,33 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
   opacity: 0.5;
 }
 
+/* rounded at both ends, and reaching past the thumb so it sits inside the fill */
 .ds-slider__fill {
   position: absolute;
   inset: 0 auto 0 0;
   width: calc(var(--ds-slider-x) + var(--ds-slider-inset));
+  border-radius: var(--radius-lg);
   background: var(--color-border-weak);
 }
 
-.ds-slider__dot,
+/* marks are the thumb's shape, faint */
+.ds-slider__mark,
 .ds-slider__thumb {
   position: absolute;
   top: 50%;
   left: var(--ds-slider-x);
+  width: var(--ds-slider-thumb);
+  height: var(--size-6);
   transform: translate(-50%, -50%);
   border-radius: var(--radius-full);
 }
 
-.ds-slider__dot {
-  width: calc(var(--spacing-1) * 1.5);
-  height: calc(var(--spacing-1) * 1.5);
-  background: var(--color-main-tertiary);
+.ds-slider__mark {
+  background: var(--color-main-quaternary);
 }
 
-/* above the label and value, so it is never lost behind them at the ends */
 .ds-slider__thumb {
-  z-index: 1;
-  width: var(--ds-slider-thumb);
-  height: var(--size-6);
   background: var(--color-main-primary);
-}
-
-.ds-slider[data-snapped] .ds-slider__value {
-  color: var(--color-main-primary);
-}
-
-.ds-slider__value {
-  position: relative;
-  color: var(--color-main-secondary);
-  white-space: nowrap;
-}
-
-.ds-slider__value {
-  font-variant-numeric: tabular-nums;
 }
 
 /* inset so the native thumb's centre travels exactly where the drawn one does */

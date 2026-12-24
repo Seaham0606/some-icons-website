@@ -13,12 +13,12 @@ export interface SliderProps
   /** Names the control. Not drawn: put a visible one above, as with `InputField`. */
   label: string
   value: number
-  /** Shown inside the track, on the right. @default the value */
+  /** How the value reads out. Not drawn: show it beside the label. @default the value */
   valueText?: string
   min: number
   max: number
   onValueChange: (value: number) => void
-  /** Values a drag sticks to when it comes close; each shows as a dot. */
+  /** Values a drag sticks to when it comes close; each shows as a faint bar. */
   marks?: readonly number[]
   /** How close (in value units) a drag has to come to a mark to stick to it. */
   snapWithin?: number
@@ -27,7 +27,7 @@ export interface SliderProps
 }
 
 /**
- * Slider — an input-shaped track with its value inside, over a native range input. Values between
+ * Slider — an input-shaped track, over a native range input. Values between
  * marks stay selectable, and the keyboard never snaps, so arrow keys can step off a mark.
  */
 export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function Slider(
@@ -81,18 +81,14 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
     <div
       className={cn("ds-slider", disabled && "ds-slider--disabled", className)}
       data-component="slider"
-      data-snapped={snapped || undefined}
       ref={root}
     >
       <span className="ds-slider__fill" aria-hidden />
       {marks
         ?.filter((mark) => mark >= min && mark <= max)
         .map((mark) => (
-          <span key={mark} className="ds-slider__dot" style={position(mark)} aria-hidden />
+          <span key={mark} className="ds-slider__mark" style={position(mark)} aria-hidden />
         ))}
-      <span className="ds-slider__value label-sm" aria-hidden>
-        {valueText}
-      </span>
       <span className="ds-slider__thumb" aria-hidden />
       <input
         step={1}
