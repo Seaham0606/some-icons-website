@@ -104,6 +104,23 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
     }
   }, [at, snapped])
 
+  // The native input covers the whole track, so the cursor is told what is under it:
+  // the handle (resize), a mark (pointer), or the bare track (the plain arrow).
+  const pointAt = (e: React.PointerEvent<HTMLInputElement>) => {
+    const element = root.current
+    if (!element) return
+    const distance = (part: Element) => {
+      const box = part.getBoundingClientRect()
+      return Math.abs(e.clientX - (box.left + box.width / 2))
+    }
+    const thumb = element.querySelector(".ds-slider__thumb")
+    const onThumb = dragging.current || (thumb !== null && distance(thumb) <= 8)
+    const onMark = Array.from(element.querySelectorAll(".ds-slider__mark")).some(
+      (mark) => distance(mark) <= 6,
+    )
+    e.currentTarget.dataset.over = onThumb ? "thumb" : onMark ? "mark" : "track"
+  }
+
   return (
     <div
       className={cn("ds-slider", disabled && "ds-slider--disabled", className)}
@@ -132,8 +149,15 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(function S
         max={max}
         value={value}
         disabled={disabled}
-        onPointerDown={() => (dragging.current = true)}
-        onPointerUp={() => (dragging.current = false)}
+        onPointerMove={pointAt}
+        onPointerDown={(e) => {
+          pointAt(e)
+          dragging.current = true
+        }}
+        onPointerUp={(e) => {
+          dragging.current = false
+          pointAt(e)
+        }}
         onPointerCancel={() => (dragging.current = false)}
         onKeyDown={() => (dragging.current = false)}
         onDoubleClick={() => {

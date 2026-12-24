@@ -31,7 +31,7 @@ export const IconCard = memo(function IconCard({
   infoPanelActive = false,
   infoPanelOpen = false,
 }: IconCardProps) {
-  const style = useFilterStore((state) => state.style)
+  const style = useFilterStore((state) => state.gridStyle)
   const isSelected = useSelectionStore((state) => state.selectedIds.has(icon.id))
   const toggle = useSelectionStore((state) => state.toggle)
   const queryClient = useQueryClient()

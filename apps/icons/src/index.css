@@ -390,11 +390,11 @@ body {
   flex: 0 0 auto;
 }
 
-
-/* Selected category row: same surface as hover (overlay-accent), not background-weak */
-.homepage-categoryList .ds-dropdownOption[data-dropdown-option-selected='true'] {
-  background: var(--color-overlay-accent);
+/* scrolling to a category keeps the list's own margin around it, not flush with the panel edge */
+.homepage-categoryRow {
+  scroll-margin-block: calc(var(--size-3) + var(--size-1));
 }
+
 
 .homepage-main {
   flex: 1 1 auto;
@@ -484,10 +484,6 @@ body {
   background: transparent;
 }
 
-.homepage-infoPanelWireframeShell > .homepage-iconWireframe.homepage-iconWireframe--multiSelect {
-  background-color: var(--color-background-elevation);
-}
-
 .homepage-infoPanelWireframeOverlay {
   position: absolute;
   z-index: 2;
@@ -507,32 +503,6 @@ body {
   top: var(--spacing-padding-3);
   right: var(--spacing-padding-3);
   left: auto;
-}
-
-.homepage-infoPanelWireframeOverlay--download {
-  bottom: var(--spacing-padding-3);
-  right: var(--spacing-padding-3);
-  left: auto;
-  top: auto;
-  max-width: calc(100% - 2 * var(--spacing-padding-3));
-  z-index: 3;
-  pointer-events: auto;
-}
-
-.homepage-infoPanelWireframeOverlay--download.ds-button[data-variant='transparent'] {
-  border-color: var(--color-border-weak);
-  background-color: var(--color-background-base);
-  background-image: none;
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-}
-
-.homepage-infoPanelWireframeOverlay--download.ds-button[data-size='sm'] .ds-button__labelWrap {
-  padding-inline-end: var(--spacing-padding-2);
-}
-
-.homepage-infoPanelWireframeOverlay--download:active:not(:disabled):not([aria-disabled='true']) {
-  transform: none;
 }
 
 /* InfoPanel body: hugs content until rail space runs out, then fills remaining
@@ -874,9 +844,34 @@ body {
 }
 
 /* `ds-chip` caps width; snippet tabs size to label. */
+/* wraps the code frames without changing how the tab panel spaces them */
+.homepage-smoothHeight,
+.homepage-smoothHeight__content {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  width: 100%;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
 .homepage-codeSnippetTab {
   flex-shrink: 0;
   max-width: none;
+}
+
+/* looks disabled, but takes the click that explains why */
+.homepage-codeSnippetTab--unavailable.ds-chip {
+  opacity: 0.38;
+}
+
+.homepage-codeSnippetTab--unavailable.ds-chip:hover {
+  color: inherit;
+  background: transparent;
+}
+
+.homepage-codeSnippetTab--unavailable .ds-chip__segment {
+  cursor: not-allowed;
 }
 
 /* Tab panel: stacked code frames (each .rii-codeFrame is its own bordered card). */
@@ -950,7 +945,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background: var(--color-background-inverse);
+  background: var(--color-overlay-scrim);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
   display: grid;
@@ -1183,6 +1178,41 @@ body {
   min-width: 0;
   display: flex;
   flex-direction: column;
+}
+
+/* bottom edge of a scrolling section: says there is more below */
+.homepage-scrollEdgeHost {
+  position: relative;
+}
+
+.gradient-overlay.homepage-scrollEdge {
+  height: var(--size-20);
+  z-index: 3;
+}
+
+/* shown, it takes the clicks over the rows it covers; hidden, it lets them through */
+.homepage-scrollEdge:not(.gradient-overlay--visible) .gradient-overlay__content {
+  pointer-events: none;
+}
+
+/* the section's own colour (its fill over the page), solid at the edge and gone at the top */
+.homepage-scrollEdge__fade {
+  height: var(--size-20);
+  background:
+    linear-gradient(var(--color-background-elevation), var(--color-background-elevation)),
+    var(--color-background-base);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 20%, rgb(0 0 0 / 0.85));
+  mask-image: linear-gradient(to bottom, transparent 20%, rgb(0 0 0 / 0.85));
+}
+
+/* centred over the foot of the list */
+.homepage-scrollEdge__scroller.ds-scroller {
+  position: absolute;
+  z-index: 4;
+  bottom: var(--size-1);
+  left: 0;
+  right: 0;
+  margin-inline: auto;
 }
 
 .gradient-overlay {
@@ -1575,6 +1605,35 @@ body {
 
 .homepage-variableField .ds-inputField__labelRow {
   align-self: stretch;
+}
+
+/* the settings that open under a switch keep the spacing of the list they sit in */
+.homepage-reveal {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.homepage-variableField .ds-slider__fill {
+  background: var(--color-overlay-discovery-weak);
+}
+
+.homepage-variableField .ds-slider__value {
+  color: var(--color-intent-discovery-strong);
+}
+
+/* soft at rest, the full accent only while the slider is being used */
+.homepage-variableField .ds-slider__thumb {
+  background: var(--color-purple-alpha-100);
+  transition: background-color var(--ds-motion-base) var(--ds-motion-ease);
+}
+
+.homepage-variableField .ds-slider:hover .ds-slider__thumb,
+.homepage-variableField .ds-slider:active .ds-slider__thumb,
+.homepage-variableField .ds-slider:has(.ds-slider__input:focus-visible) .ds-slider__thumb {
+  background: var(--color-intent-discovery-strong);
 }
 
 .homepage-settingsRow__variable {

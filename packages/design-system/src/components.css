@@ -52,6 +52,12 @@
   background: var(--color-overlay-accent);
 }
 
+/* something new to try */
+.ds-chip[data-variant="discovery"] {
+  color: var(--color-intent-discovery-strong);
+  background: var(--color-overlay-discovery);
+}
+
 .ds-chip[data-variant="success"] {
   color: var(--color-intent-success-strong);
   background: var(--color-overlay-success);
@@ -521,8 +527,8 @@ button.ds-chip[data-variant="transparent"]:hover:not(:disabled) {
   height: var(--size-12);
   gap: 0;
   border-radius: var(--radius-lg);
-  /* Idle stroke matches SegmentedControl (same input chrome tokens). */
-  border: var(--border-width-base) solid var(--color-border-weak);
+  /* No idle stroke, as SegmentedControl and Slider; the width stays for the status colours. */
+  border: var(--border-width-base) solid transparent;
   background: var(--ds-input-bg);
   /* Figma frame padding is inside the stroke; subtract border so outer size matches. */
   padding: calc(var(--spacing-padding-1) - var(--border-width-base));
@@ -540,10 +546,6 @@ button.ds-chip[data-variant="transparent"]:hover:not(:disabled) {
 
 .ds-input[data-disabled="true"] {
   pointer-events: none;
-}
-
-.ds-input[data-status="default"]:not([data-disabled="true"]):not([data-readonly="true"]):not(:focus-within):hover {
-  border-color: var(--color-border-strong);
 }
 
 /*
@@ -989,7 +991,7 @@ button.ds-dropdown__trigger.ds-input {
   width: 100%;
   min-width: 0;
   border-radius: var(--radius-lg);
-  border: var(--border-width-base) solid var(--color-border-extra-weak);
+  border: var(--border-width-base) solid transparent;
   background: var(--color-background-input);
   padding: var(--spacing-padding-2) var(--spacing-padding-3);
   margin: 0;
@@ -1010,10 +1012,6 @@ button.ds-dropdown__trigger.ds-input {
 .ds-nativeInput::placeholder {
   color: var(--color-main-tertiary);
   font-weight: 500;
-}
-
-.ds-nativeInput:hover:not(:disabled) {
-  border-color: var(--color-border-base);
 }
 
 .ds-nativeInput:focus {
@@ -1076,6 +1074,73 @@ button.ds-nativeInput {
   min-width: calc(var(--spacing-80) - var(--size-12));
 }
 
+/* sliding selection: the thumb fills behind the rows, which keep their place */
+.ds-dropdownMenu__track {
+  position: relative;
+  /* room for the block's overhang, so it keeps the same margin above and below as at the sides */
+  padding-block: var(--size-1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-gap-1);
+}
+
+.ds-dropdownMenu__thumb {
+  position: absolute;
+  will-change: transform;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* drawn taller than the row, to a field's height, without taking any room in the list */
+.ds-dropdownMenu__thumb::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--size-1)) 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-border-base);
+}
+
+/* a hovered row brightens its text only, and stays quieter than the selected one */
+.ds-dropdownMenu__track
+  .ds-dropdownOption:not([data-dropdown-option-selected="true"]):not(.ds-dropdownOption--disabled)
+  .ds-dropdownOption__leading,
+.ds-dropdownMenu__track
+  .ds-dropdownOption:not([data-dropdown-option-selected="true"]):not(.ds-dropdownOption--disabled)
+  .ds-dropdownOption__label {
+  color: var(--color-main-tertiary);
+}
+
+.ds-dropdownMenu__track
+  .ds-dropdownOption:not([data-dropdown-option-selected="true"]):not(.ds-dropdownOption--disabled):hover
+  .ds-dropdownOption__leading,
+.ds-dropdownMenu__track
+  .ds-dropdownOption:not([data-dropdown-option-selected="true"]):not(.ds-dropdownOption--disabled):hover
+  .ds-dropdownOption__label {
+  color: var(--color-main-secondary);
+}
+
+/* row colours change at the pace of the block, not at once */
+.ds-dropdownMenu__track .ds-dropdownOption__leading,
+.ds-dropdownMenu__track .ds-dropdownOption__label,
+.ds-dropdownMenu__track .ds-dropdownOption__iconCount {
+  transition: color var(--ds-motion-base) var(--ds-motion-ease);
+}
+
+.ds-dropdownMenu__track .ds-dropdownOption {
+  position: relative;
+}
+
+.ds-dropdownMenu__track .ds-dropdownOption[data-dropdown-option-selected="true"] {
+  background: transparent;
+}
+
+/* the sliding block is the hover effect, so a row draws none of its own */
+.ds-dropdownMenu__track .ds-dropdownOption:not(.ds-dropdownOption--disabled):hover {
+  background: transparent;
+}
+
 .ds-dropdownMenu__divider {
   box-sizing: border-box;
   height: var(--border-width-base);
@@ -1112,7 +1177,7 @@ button.ds-nativeInput {
   width: 100%;
   min-width: 0;
   padding: var(--spacing-padding-2);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
 }
 
 .ds-dropdownOption--disabled {
@@ -1438,6 +1503,236 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
   gap: var(--spacing-gap-3);
 }
 
+/* Switch — the input is hidden; the track and thumb are drawn */
+.ds-switch {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.ds-switch--disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.ds-switch__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.ds-switch__track {
+  position: relative;
+  box-sizing: border-box;
+  width: var(--size-8);
+  height: var(--size-5);
+  padding: var(--size-050);
+  border-radius: var(--radius-full);
+  /* stacked the way the segmented control stacks its thumb on its track */
+  background:
+    linear-gradient(var(--color-background-switch), var(--color-background-switch)),
+    var(--color-background-input);
+}
+
+/* the on colour fades in as its own layer: opacity keeps animating while the page is busy
+   redrawing, where a background-colour transition stalls and then jumps */
+.ds-switch__track::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ds-switch-on, var(--color-intent-accent));
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity var(--ds-motion-base) var(--ds-motion-ease);
+}
+
+/* knocked out of the track in the card's own colour, on or off: the elevation fill, which is
+   translucent on a dark theme, over the page it sits on */
+.ds-switch__thumb {
+  position: relative;
+  display: block;
+  will-change: transform;
+  width: var(--size-4);
+  height: var(--size-4);
+  border-radius: var(--radius-full);
+  background:
+    linear-gradient(var(--color-background-elevation), var(--color-background-elevation)),
+    var(--color-background-base);
+  transition: transform var(--ds-motion-base) var(--ds-motion-ease);
+}
+
+/* in the dark the card's colour reads as disabled: a soft white instead, short of glaring */
+[data-theme="dark"] .ds-switch__thumb {
+  background: var(--color-main-secondary);
+}
+
+.ds-switch__input:checked + .ds-switch__track::before {
+  opacity: 1;
+}
+
+.ds-switch__input:checked + .ds-switch__track .ds-switch__thumb {
+  transform: translateX(calc(var(--size-8) - var(--size-4) - 2 * var(--size-050)));
+}
+
+.ds-switch__input:focus-visible + .ds-switch__track {
+  box-shadow: var(--shadow-focus-accent);
+}
+
+/* FeatureSwitch — a feature's name and its switch; only the switch takes the accent, while on */
+.ds-featureSwitch {
+  box-sizing: border-box;
+  width: 100%;
+  flex-shrink: 0;
+  padding: var(--spacing-padding-1) var(--spacing-padding-050) 0;
+  /* alone at the foot of a panel it has the list gap above and only the panel's padding below */
+  padding-bottom: calc(var(--size-1) - var(--border-width-base));
+  transition: padding-bottom var(--ds-motion-base) var(--ds-motion-ease);
+}
+
+.ds-featureSwitch--expanded {
+  padding-bottom: 0;
+}
+
+.ds-featureSwitch__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-gap-2);
+  font-family: var(--font-family-sans);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 110%;
+  color: var(--color-main-secondary);
+}
+
+.ds-featureSwitch__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* out of flow, so the switch does not make the row taller than its name */
+.ds-featureSwitch .ds-featureSwitch__control {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.ds-featureSwitch--discovery {
+  --ds-switch-on: var(--color-intent-discovery-strong);
+}
+
+.ds-featureSwitch--highlight {
+  --ds-switch-on: var(--color-intent-highlight-strong);
+}
+
+/* dimmer tracks in the dark, where the full accent is too bright */
+[data-theme="dark"] .ds-featureSwitch--discovery {
+  --ds-switch-on: color-mix(in srgb, var(--color-intent-discovery) 75%, transparent);
+}
+
+[data-theme="dark"] .ds-featureSwitch--highlight {
+  --ds-switch-on: color-mix(in srgb, var(--color-intent-highlight) 65%, transparent);
+}
+
+/* Alert — a boxed message; no border, the fill alone sets it apart */
+.ds-alert {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--spacing-gap-2);
+  width: 100%;
+  padding: var(--spacing-padding-3);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-family-sans);
+  font-size: 14px;
+  line-height: 150%;
+}
+
+.ds-alert[data-variant="neutral"] {
+  background: var(--color-background-weak);
+  color: var(--color-main-primary);
+}
+
+/* a soft red wash behind the message, faded in by whoever wants the alert noticed */
+.ds-alert::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--color-overlay-error-weak);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ds-alert > * {
+  position: relative;
+}
+
+/* one line tall, so the icon centres on the first line however long the message runs */
+.ds-alert__iconSlot {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-icon-xs);
+  height: 1.5em;
+}
+
+.ds-alert__message {
+  margin: 0;
+  min-width: 0;
+}
+
+/* Scroller — a short, low button: no fill until hovered, gone once there is nothing below */
+.ds-scroller {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: var(--size-20);
+  height: var(--size-6);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: var(--color-main-tertiary);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--ds-motion-base) var(--ds-motion-ease),
+    background-color var(--ds-motion-base) var(--ds-motion-ease);
+}
+
+/* the chevron at 150% weight: its line is a filled shape 1 unit wide, so half a unit is added around it */
+.ds-scroller svg path {
+  stroke: currentColor;
+  stroke-width: 0.5;
+  stroke-linejoin: round;
+}
+
+.ds-scroller--visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ds-scroller:hover {
+  background: var(--color-overlay-weak);
+}
+
+.ds-scroller:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-accent);
+}
+
 /* Checkbox — Figma 1089:9020 (Some Icons checkbox-unchecked / checkbox-checked) */
 .ds-checkbox {
   box-sizing: border-box;
@@ -1547,7 +1842,6 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
   width: 100%;
   height: var(--size-12);
   overflow: hidden;
-  border: var(--border-width-thin, 1px) solid var(--color-border-weak);
   border-radius: var(--radius-lg);
   background: var(--color-background-input);
 }
@@ -1566,7 +1860,7 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
   inset: 0 auto 0 0;
   width: calc(var(--ds-slider-x) + var(--ds-slider-inset));
   border-radius: var(--radius-lg);
-  background: var(--color-border-weak);
+  background: var(--color-border-base);
 }
 
 /* marks are the thumb's shape, faint */
@@ -1617,8 +1911,16 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
   margin: 0;
   padding: 0;
   opacity: 0;
-  cursor: ew-resize;
+  cursor: default;
   touch-action: pan-y;
+}
+
+.ds-slider__input[data-over="mark"]:not(:disabled) {
+  cursor: pointer;
+}
+
+.ds-slider__input[data-over="thumb"]:not(:disabled) {
+  cursor: ew-resize;
 }
 
 .ds-slider__input:disabled {
@@ -2007,6 +2309,7 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
 
 /* SegmentedControl — input-style frame; segments use Button (primary inverse / transparent) */
 .ds-segmentedControl {
+  position: relative;
   box-sizing: border-box;
   display: flex;
   flex-direction: row;
@@ -2016,13 +2319,9 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
   /* Same as .ds-button: token = inset to outer edge; padding sits inside the border. */
   padding: calc(var(--spacing-padding-1) - var(--border-width-base));
   border-radius: var(--radius-lg);
-  border: var(--border-width-base) solid var(--color-border-weak);
+  border: var(--border-width-base) solid transparent;
   background: var(--color-background-input);
   transition: border-color var(--ds-motion-base) var(--ds-motion-ease);
-}
-
-.ds-segmentedControl:hover {
-  border-color: var(--color-border-base);
 }
 
 .ds-segmentedControl[data-has-error="true"] {
@@ -2036,34 +2335,6 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
 
 .ds-segmentedControl[data-has-error="true"] .ds-segmentedControl__segment.ds-button {
   color: var(--color-intent-warning-strong);
-}
-
-/*
- * Error frame uses warning chroma; keep unselected segments legible (default 0.2 opacity is too faint).
- */
-.ds-segmentedControl[data-has-error="true"]
-  .ds-segmentedControl__segment.ds-button[data-variant="transparent"][data-segment-selected="false"] {
-  opacity: 0.55;
-}
-
-[data-theme="dark"] .ds-input[data-status="default"] {
-  border-color: var(--color-border-weak);
-}
-
-[data-theme="dark"] .ds-nativeInput {
-  border-color: var(--color-border-weak);
-}
-
-[data-theme="dark"] .ds-nativeInput:hover:not(:disabled) {
-  border-color: var(--color-border-base);
-}
-
-[data-theme="dark"] .ds-segmentedControl {
-  border-color: var(--color-border-weak);
-}
-
-[data-theme="dark"] .ds-segmentedControl:hover {
-  border-color: var(--color-border-base);
 }
 
 [data-theme="dark"] .ds-segmentedControl[data-has-error="true"] {
@@ -2086,7 +2357,6 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
   width: var(--border-width-base);
   min-height: var(--size-3);
   border-radius: var(--radius-full);
-  background: var(--color-border-weak);
 }
 
 .ds-segmentedControl__segment {
@@ -2094,17 +2364,34 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
   min-width: 0;
 }
 
-/*
- * Unselected segments: transparent + same reduced emphasis as disabled Button (still clickable).
- */
+/* the sliding block behind the selected segment */
+.ds-segmentedControl__thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  border-radius: var(--radius-md);
+  background: var(--button-fill-inverse);
+  pointer-events: none;
+  will-change: transform;
+}
+
+/* segments keep their place and have no fill of their own; only the label colour says which is on */
+.ds-segmentedControl .ds-segmentedControl__segment.ds-button[data-variant="transparent"],
+.ds-segmentedControl .ds-segmentedControl__segment.ds-button[data-variant="transparent"]:hover:not(:disabled),
+.ds-segmentedControl .ds-segmentedControl__segment.ds-button[data-variant="transparent"]:focus-visible:not(:disabled),
+.ds-segmentedControl .ds-segmentedControl__segment.ds-button[data-variant="transparent"]:active:not(:disabled) {
+  background-color: transparent;
+}
+
 .ds-segmentedControl__segment.ds-button[data-variant="transparent"][data-segment-selected="false"] {
-  opacity: 0.2;
+  color: var(--color-main-tertiary);
   cursor: pointer;
 }
 
 .ds-segmentedControl__segment.ds-button[data-variant="transparent"][data-segment-selected="false"]:hover:not(:disabled):not([aria-disabled="true"]),
 .ds-segmentedControl__segment.ds-button[data-variant="transparent"][data-segment-selected="false"]:focus-visible:not(:disabled):not([aria-disabled="true"]) {
-  opacity: 0.45;
+  color: var(--color-main-secondary);
 }
 
 /* Button — Figma 251:28961 */
@@ -2307,44 +2594,31 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
 .ds-button[data-variant="primary"][data-tint="default"],
 .ds-button[data-variant="secondary"][data-tint="default"] {
   border-width: var(--border-width-base);
-  border-color: var(--color-border-base);
+  border-color: transparent;
   color: var(--color-main-inverse-primary);
 }
 
 .ds-button[data-variant="primary"][data-tint="default"] {
-  background-image: var(--button-gradient-primary);
+  background-color: var(--button-fill-primary);
 }
 
 .ds-button[data-variant="secondary"][data-tint="default"] {
-  background-image: var(--button-gradient-secondary);
+  background-color: var(--button-fill-secondary);
 }
 
 .ds-button[data-variant="tertiary"][data-tint="default"] {
   border-width: var(--border-width-base);
-  border-color: var(--color-border-base);
-  background-image: var(--button-gradient-tertiary);
+  border-color: transparent;
+  background-color: var(--button-fill-tertiary);
   color: var(--color-main-primary);
 }
 
 /* Primary inverse (Figma: inverse tint on primary only) */
 .ds-button[data-variant="primary"][data-tint="inverse"] {
   border-width: var(--border-width-base);
-  border-color: var(--color-border-base);
-  background-image: var(--button-gradient-inverse);
+  border-color: transparent;
+  background-color: var(--button-fill-inverse);
   color: var(--color-main-primary);
-}
-
-/*
- * Semi-transparent border + linear-gradient: default background-origin is padding-box while
- * background-clip is border-box, so the gradient can tile/stray under the border band.
- * border-box aligns positioning/size with the full painted area.
- * https://stackoverflow.com/questions/31115024/weird-effect-when-applying-transparent-border-over-an-element-with-a-gradient-ba
- */
-.ds-button[data-variant="primary"][data-tint="default"],
-.ds-button[data-variant="secondary"][data-tint="default"],
-.ds-button[data-variant="tertiary"][data-tint="default"],
-.ds-button[data-variant="primary"][data-tint="inverse"] {
-  background-origin: border-box;
 }
 
 /* Transparent — same border width as filled variants so outer size matches (border transparent). */

@@ -1,5 +1,7 @@
+import { Reveal } from '@/components/home/Reveal'
 import { useVariableStore, VARIABLE_DEFAULTS } from '@/stores/variableStore'
-import { Checkbox, InputField, Slider } from 'design-system'
+import type { IconStyle } from '@/types/icon'
+import { Chip, FeatureSwitch, InputField, Slider } from 'design-system'
 
 type Setting = 'roundness' | 'smoothing' | 'stroke'
 
@@ -48,54 +50,44 @@ function SettingField(props: SettingProps) {
   )
 }
 
-/** Squircle is switched on with a checkbox; the slider only shows while it is on. */
-function SquircleField() {
-  const squircle = useVariableStore((s) => s.squircle)
-  const set = useVariableStore((s) => s.set)
+interface VariableControlsProps {
+  iconStyle: IconStyle
+  onIconStyleChange: (style: IconStyle) => void
+}
+
+/**
+ * Variable and Color are switches rather than styles of their own in the picker: Variable
+ * under Outline, where turning it on shows the settings, and Color under Filled.
+ */
+export function VariableControls({ iconStyle, onIconStyleChange }: VariableControlsProps) {
+  const outline = iconStyle === 'outline' || iconStyle === 'variable'
+  const variable = iconStyle === 'variable'
 
   return (
-    <InputField
-      className="homepage-variableField"
-      label="Corner smoothing"
-      labelTrailingSlot={
-        <Checkbox
-          aria-label="Corner smoothing"
-          checked={squircle}
-          onChange={(e) => set({ squircle: e.target.checked })}
-        />
-      }
-      showContentSlot={squircle}
-      contentSlot={
-        <SettingSlider
+    <>
+      <FeatureSwitch
+        label={outline ? 'Variable width' : 'Multicolor'}
+        tone={outline ? 'discovery' : 'highlight'}
+        badge={<Chip variant="accent">Beta</Chip>}
+        checked={variable || iconStyle === 'color'}
+        expanded={variable}
+        onCheckedChange={(on) =>
+          onIconStyleChange(
+            outline ? (on ? 'variable' : 'outline') : on ? 'color' : 'filled',
+          )
+        }
+      />
+      <Reveal open={variable}>
+        <SettingField setting="stroke" label="Stroke" min={75} max={150} snapWithin={3} />
+        <SettingField setting="roundness" label="Roundness" min={0} max={200} snapWithin={10} />
+        <SettingField
           setting="smoothing"
           label="Corner smoothing"
           min={0}
           max={100}
           snapWithin={5}
         />
-      }
-    />
-  )
-}
-
-export function VariableControls() {
-  return (
-    <>
-      <SettingField
-        setting="stroke"
-        label="Stroke"
-        min={75}
-        max={150}
-        snapWithin={3}
-      />
-      <SettingField
-        setting="roundness"
-        label="Roundness"
-        min={0}
-        max={200}
-        snapWithin={10}
-      />
-      <SquircleField />
+      </Reveal>
     </>
   )
 }

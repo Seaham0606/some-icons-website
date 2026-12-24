@@ -8,8 +8,6 @@ import { toSvg } from './icon-core/write'
 export interface VariableSettings {
   /** 0 = no radius, 100 = the icon's default radii, 200 = every corner rounded. */
   roundness: number
-  /** Whether corners are smoothed at all. */
-  squircle: boolean
   /** Corner smoothing (squircle), 0 to 100. */
   smoothing: number
   /** Stroke width as a percentage of 1px at the 16px drawing size, 75 to 150. */
@@ -22,7 +20,7 @@ type SavedCorner = Corner & { radius: number; round?: number }
 export function renderVariableIcon(
   svg: string,
   dataJson: string | undefined,
-  { roundness, squircle, smoothing, stroke }: VariableSettings,
+  { roundness, smoothing, stroke }: VariableSettings,
 ): string {
   const data = dataJson
     ? (JSON.parse(dataJson) as { svg: string; corners: SavedCorner[]; heavy?: Move[] })
@@ -45,6 +43,6 @@ export function renderVariableIcon(
         ? c.radius * at
         : c.radius + (roundRadius(c.radius, c.round) - c.radius) * (at - 1),
   }))
-  const rounded = roundCorners(icon, rounds, { smoothing: squircle ? smoothing / 100 : 0 })
+  const rounded = roundCorners(icon, rounds, { smoothing: smoothing / 100 })
   return toSvg(rounded.icon, weight)
 }

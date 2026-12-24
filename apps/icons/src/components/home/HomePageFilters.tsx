@@ -1,3 +1,4 @@
+import { ScrollEdge } from '@/components/overlay/ScrollEdge'
 import { getCategoryIcon, getCategoryLabel } from '@/lib/category-icons'
 import { getCategories, getCategoryCounts, useIcons } from '@/hooks/useIcons'
 import { useFilterStore } from '@/stores/filterStore'
@@ -45,22 +46,29 @@ export function HomeCategoryList({
   }, [gone, setCategory])
 
   const allCategories = ['all', ...categories]
+  // Filled and Multicolor draw the rows' icons filled, like the grid
+  const rowIconStyle = styleSegment(style) === 'filled' ? 'fill' : 'outline'
 
   return (
     <DropdownMenu
       className={listClassName ?? 'homepage-categoryList'}
       role="listbox"
       aria-label="Categories"
+      slidingSelection
     >
       {allCategories.map((cat) => (
-        <div key={cat} ref={category === cat ? selectedRowRef : null}>
+        <div
+          key={cat}
+          className="homepage-categoryRow"
+          ref={category === cat ? selectedRowRef : null}
+        >
           <DropdownOption
             role="option"
             selected={category === cat}
             leadingSlot={
               <SomeIcon
                 iconName={getCategoryIcon(cat)}
-                iconStyle="outline"
+                iconStyle={rowIconStyle}
                 iconSize="sm"
                 padding="050"
               />
@@ -83,9 +91,11 @@ export function HomeCategoryList({
 export const STYLE_SEGMENT_OPTIONS = [
   { value: 'outline' as const, label: 'Outline' },
   { value: 'filled' as const, label: 'Filled' },
-  { value: 'color' as const, label: 'Color' },
-  { value: 'variable' as const, label: 'Variable' },
 ] satisfies ReadonlyArray<{ value: IconStyle; label: string }>
+
+/** The picker's segment for a style: Variable and Color are switches under Outline and Filled. */
+export const styleSegment = (style: IconStyle): IconStyle =>
+  style === 'variable' ? 'outline' : style === 'color' ? 'filled' : style
 
 export interface HomePageFilterStackProps {
   showSearch?: boolean
@@ -164,12 +174,15 @@ export function HomePageFilterStack({
               contentSlot={
                 <SegmentedControl<IconStyle>
                   options={STYLE_SEGMENT_OPTIONS}
-                  value={iconStyle}
-                  onChange={onIconStyleChange}
+                  value={styleSegment(iconStyle)}
+                  onChange={(next) => {
+                    // pressing the segment already shown keeps its switch as it is
+                    if (next !== styleSegment(iconStyle)) onIconStyleChange(next)
+                  }}
                 />
               }
             />
-            {iconStyle === 'variable' ? <VariableControls /> : null}
+            <VariableControls iconStyle={iconStyle} onIconStyleChange={onIconStyleChange} />
           </>
         }
       />
@@ -180,7 +193,10 @@ export function HomePageFilterStack({
           categorySectionClassName ?? 'homepage-sidebarCategorySection'
         }
         contentSlot={
-          <HomeCategoryList listClassName={categoryListClassName} />
+          <>
+            <HomeCategoryList listClassName={categoryListClassName} />
+            <ScrollEdge />
+          </>
         }
       />
     </>

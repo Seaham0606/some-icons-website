@@ -76,6 +76,8 @@ export interface SnippetTab {
   id: string
   label: string
   disabled?: boolean
+  /** Lets a disabled tab still take a click, so it can say why it is unavailable. */
+  onUnavailableClick?: (tab: HTMLElement) => void
   /** Shown inline after this tab (e.g. install info next to "React"). */
   trailingSlot?: ReactNode
 }
@@ -112,18 +114,26 @@ export function CodeSnippetGroup({
           >
             {tabs.map((tab) => {
               const isActive = activeTab === tab.id
+              const explains = tab.disabled === true && tab.onUnavailableClick != null
               return (
                 <ChipButton
                   key={tab.id}
                   role="tab"
                   aria-selected={isActive}
-                  disabled={tab.disabled}
-                  className="homepage-codeSnippetTab"
+                  disabled={tab.disabled && !explains}
+                  aria-disabled={tab.disabled || undefined}
+                  className={cn(
+                    'homepage-codeSnippetTab',
+                    explains && 'homepage-codeSnippetTab--unavailable',
+                  )}
                   labelSize="md"
                   compoundShell
                   variant={isActive ? 'strong' : 'transparent'}
                   trailingSlot={isActive ? tab.trailingSlot : undefined}
-                  onClick={() => onTabChange(tab.id)}
+                  onClick={(e) => {
+                    if (!explains) return onTabChange(tab.id)
+                    tab.onUnavailableClick?.(e.currentTarget.closest<HTMLElement>('.ds-chip') ?? e.currentTarget)
+                  }}
                 >
                   {tab.label}
                 </ChipButton>

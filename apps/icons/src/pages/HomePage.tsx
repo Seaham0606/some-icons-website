@@ -10,6 +10,7 @@ import {
   HomeCategoryList,
   HomePageFilterStack,
   STYLE_SEGMENT_OPTIONS,
+  styleSegment,
 } from '@/components/home/HomePageFilters'
 import { PageContent } from '@/components/layout'
 import { useSelectionStore } from '@/stores/selectionStore'
@@ -385,16 +386,19 @@ export default function HomePage() {
               <div className="homepage-settingsRow">
                 <SegmentedControl<IconStyle>
                   options={STYLE_SEGMENT_OPTIONS}
-                  value={iconStyle}
-                  onChange={handleIconStyleChange}
+                  value={styleSegment(iconStyle)}
+                  onChange={(next) => {
+                    if (next !== styleSegment(iconStyle)) handleIconStyleChange(next)
+                  }}
                 />
                 <HomeThemeButton />
               </div>
-              {iconStyle === 'variable' ? (
-                <div className="homepage-settingsRow__variable">
-                  <VariableControls />
-                </div>
-              ) : null}
+              <div className="homepage-settingsRow__variable">
+                <VariableControls
+                  iconStyle={iconStyle}
+                  onIconStyleChange={handleIconStyleChange}
+                />
+              </div>
             </>
           }
           rightSlot={({ mobileSearchPanelId, settingsRowPanelId }) => (

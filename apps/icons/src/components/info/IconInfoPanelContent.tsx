@@ -4,6 +4,8 @@ import { CodeSnippet, CodeSnippetGroup } from '@/components/info/CodeSnippetGrou
 import { IconPreviewCard } from '@/components/info/IconPreviewCard'
 import { ReactInstallModal } from '@/components/info/ReactInstallModal'
 import { ReactSnippetLazy } from '@/components/info/ReactSnippetLazy'
+import { SmoothHeight } from '@/components/info/SmoothHeight'
+import { ScrollEdge } from '@/components/overlay/ScrollEdge'
 import { SvgSnippetLazy } from '@/components/info/SvgSnippetLazy'
 import { fetchIconSvg } from '@/lib/icon-svg'
 import { useIcons } from '@/hooks/useIcons'
@@ -26,6 +28,8 @@ import { useSelectionStore } from '@/stores/selectionStore'
 import { useVariableStore } from '@/stores/variableStore'
 import type { Icon } from '@/types/icon'
 import {
+  Alert,
+  Button,
   Input,
   InputField,
   InputSection,
@@ -94,6 +98,19 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
   const isVariable = style === 'variable'
   const reactUnavailable = style === 'color' || isVariable
   const svgUnavailable = selectionCount > 1
+  const alertRef = useRef<HTMLDivElement>(null)
+  /** Clicking React when there is none: shake the tab and the note that says why, and flash it red. */
+  const shakeUnavailable = useCallback((tab: HTMLElement) => {
+    alertRef.current?.querySelector('.ds-alert')?.animate(
+      [{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }],
+      { duration: 1200, easing: 'ease-in-out', pseudoElement: '::before' },
+    )
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const frames = [0, -6, 6, -4, 4, -2, 0].map((x) => ({ transform: `translateX(${x}px)` }))
+    for (const el of [tab, alertRef.current]) {
+      el?.animate(frames, { duration: 400, easing: 'ease-in-out' })
+    }
+  }, [])
   useEffect(() => {
     if (svgUnavailable && !reactUnavailable && activeSnippetTab === 'svg') {
       setActiveSnippetTab('react')
@@ -102,7 +119,6 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
     }
   }, [svgUnavailable, reactUnavailable, activeSnippetTab])
   const roundness = useVariableStore((s) => s.roundness)
-  const squircle = useVariableStore((s) => s.squircle)
   const smoothing = useVariableStore((s) => s.smoothing)
   const stroke = useVariableStore((s) => s.stroke)
 
@@ -133,7 +149,7 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
         if (!cancelled) setSvgSnippetLoading(false)
       })
     return () => { cancelled = true }
-  }, [activeSnippetTab, icon, style, isVariable, selectedColor, exportSize, roundness, squircle, smoothing, stroke])
+  }, [activeSnippetTab, icon, style, isVariable, selectedColor, exportSize, roundness, smoothing, stroke])
 
   const reactSnippetParts = useMemo(() => {
     const size = exportSize ?? DEFAULT_ICON_SIZE
@@ -342,8 +358,6 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
         selectionCount={selectionCount}
         selectionCategoryLabel={selectionCategoryLabel}
         selectedIcons={selectedIcons}
-        isDownloading={isDownloading}
-        onDownload={handleDownload}
       />
 
       <InputSection
@@ -352,6 +366,7 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
         contentScrollable
         contentSlot={
           <div className="homepage-infoPanelContent">
+            <ScrollEdge />
             {/* Row 1: Size */}
             <InputField
               className="homepage-infoPanelContent__sizeField"
@@ -441,6 +456,7 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
                   id: 'react',
                   label: 'React',
                   disabled: reactUnavailable,
+                  onUnavailableClick: shakeUnavailable,
                   trailingSlot: (
                     <button
                       type="button"
@@ -462,11 +478,8 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
               activeTab={activeSnippetTab}
               onTabChange={(id) => setActiveSnippetTab(id as 'react' | 'svg')}
               contentSlot={
-                reactUnavailable && svgUnavailable ? (
-                  <p className="label-xs" style={{ color: 'var(--color-main-tertiary)' }}>
-                    {isVariable ? 'Variable' : 'Color'} icons are available as SVG files only. Use Download to get a ZIP of the selection.
-                  </p>
-                ) : activeSnippetTab === 'react' ? (
+                <SmoothHeight fadeKey={activeSnippetTab}>
+                {reactUnavailable && svgUnavailable ? null : activeSnippetTab === 'react' ? (
                   <>
                     <div className="rii-codeFrame">
                       <CodeSnippet
@@ -516,7 +529,27 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
                       )}
                     </CodeSnippet>
                   </div>
-                )
+                )}
+                {reactUnavailable && (
+                  <div ref={alertRef}>
+                    <Alert>
+                      {isVariable ? 'Variable width' : 'Multicolor'} icons are only available as SVG files.
+                    </Alert>
+                  </div>
+                )}
+                <Button
+                  variant="primary"
+                  size="lg"
+                  radius="lg"
+                  fullWidth
+                  disabled={isDownloading}
+                  aria-busy={isDownloading || undefined}
+                  data-slot="infoPanel-download"
+                  onClick={() => void handleDownload()}
+                >
+                  {selectionCount > 1 ? 'Download ZIP' : 'Download SVG'}
+                </Button>
+                </SmoothHeight>
               }
             />
           </div>

@@ -3,8 +3,7 @@ import type { VariableSettings } from '@/lib/variable-icon'
 
 export const VARIABLE_DEFAULTS: VariableSettings = {
   roundness: 100,
-  squircle: false,
-  smoothing: 60,
+  smoothing: 0,
   stroke: 100,
 }
 
