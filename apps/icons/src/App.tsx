@@ -1,4 +1,5 @@
 import { Analytics } from '@vercel/analytics/react'
+import { CdnError } from '@/lib/api'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Toaster as Sonner, type ToasterProps } from 'sonner'
@@ -12,7 +13,8 @@ import NotFoundPage from '@/pages/NotFoundPage'
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      retry: 2,
+      // Asking again while rate limited (429) only extends the limit.
+      retry: (failures, error) => failures < 2 && !(error instanceof CdnError && error.status === 429),
       refetchOnWindowFocus: false,
     },
   },

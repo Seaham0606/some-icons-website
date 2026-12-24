@@ -2,10 +2,20 @@ import { CDN_BASE_URL } from './constants'
 import type { IconIndex } from '@/types/icon'
 import type { ChangelogIndex } from '@/types/changelog'
 
+/** A failed CDN request. Keeps the status so a rate limit is not retried. */
+export class CdnError extends Error {
+  readonly status: number
+
+  constructor(message: string, status: number) {
+    super(message)
+    this.status = status
+  }
+}
+
 export async function fetchIconIndex(): Promise<IconIndex> {
   const response = await fetch(`${CDN_BASE_URL}index.json`)
   if (!response.ok) {
-    throw new Error('Failed to fetch icon index')
+    throw new CdnError('Failed to fetch icon index', response.status)
   }
   return response.json()
 }
@@ -13,7 +23,7 @@ export async function fetchIconIndex(): Promise<IconIndex> {
 export async function fetchSvg(path: string): Promise<string> {
   const response = await fetch(`${CDN_BASE_URL}${path}`)
   if (!response.ok) {
-    throw new Error(`Failed to fetch SVG: ${path}`)
+    throw new CdnError(`Failed to fetch SVG: ${path}`, response.status)
   }
   return response.text()
 }
