@@ -1579,7 +1579,8 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
 }
 
 .ds-slider__mark {
-  background: var(--color-main-quaternary);
+  height: var(--size-3);
+  background: var(--color-main-disabled);
 }
 
 .ds-slider__thumb {
