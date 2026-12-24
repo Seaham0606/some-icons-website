@@ -7,7 +7,7 @@ type Setting = 'roundness' | 'smoothing' | 'stroke'
 const SNAP_NAMES: Record<Setting, Readonly<Record<number, string>>> = {
   roundness: { 0: 'Crisp', 100: 'Default', 200: 'Round' },
   smoothing: { 0: 'None', 60: 'iOS', 100: 'Max' },
-  stroke: { 75: 'Light', 100: 'Regular', 125: 'Heavy', 150: 'Extra heavy' },
+  stroke: { 75: 'Light', 100: 'Regular', 125: 'Bold', 150: 'Heavy' },
 }
 
 const readout = (setting: Setting, value: number) => SNAP_NAMES[setting][value] ?? `${value}%`
