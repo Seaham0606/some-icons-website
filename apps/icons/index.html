@@ -63,40 +63,12 @@
       gtag('config', 'G-JNWWFMCPD8');
     </script>
     
-    <!--
-      Match Zustand persist key `some-icons-ui`: default / `system` → OS appearance;
-      saved `light` | `dark` → manual override. Prevents flash before JS loads.
-    -->
+    <!-- Start from the OS appearance, to prevent a flash before JS loads. -->
     <script>
-      (function () {
-        try {
-          var raw = localStorage.getItem('some-icons-ui');
-          var preference = 'system';
-          if (raw) {
-            var parsed = JSON.parse(raw);
-            if (parsed.state && (parsed.state.theme === 'light' || parsed.state.theme === 'dark' || parsed.state.theme === 'system')) {
-              preference = parsed.state.theme;
-            }
-          } else {
-            var legacy = localStorage.getItem('theme');
-            if (legacy === 'light' || legacy === 'dark') {
-              preference = legacy;
-            }
-          }
-          var effective =
-            preference === 'system'
-              ? window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light'
-              : preference;
-          document.documentElement.setAttribute('data-theme', effective);
-        } catch (e) {
-          document.documentElement.setAttribute(
-            'data-theme',
-            window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-          );
-        }
-      })();
+      document.documentElement.setAttribute(
+        'data-theme',
+        window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      );
     </script>
   </head>
   <body>

@@ -1,10 +1,9 @@
 import { create } from 'zustand'
-import { persist, createJSONStorage } from 'zustand/middleware'
 
 /**
- * Theme preference (persisted under `some-icons-ui`):
+ * Theme preference. Kept in memory only, so every load (reopen or refresh) starts from `system`:
  * - `system` (default): `data-theme` follows `prefers-color-scheme` and updates when OS changes.
- * - `light` | `dark`: manual override from the header control (or Generator switch); no longer follows OS until set back to `system` if exposed later.
+ * - `light` | `dark`: header control override; lasts while this page stays open.
  */
 type Theme = 'light' | 'dark' | 'system'
 
@@ -35,59 +34,25 @@ function runThemeUpdate(update: () => void) {
   update()
 }
 
-export const useUIStore = create<UIState>()(
-  persist(
-    (set, get) => ({
-      theme: 'system',
-      setTheme: (theme) => {
-        runThemeUpdate(() => {
-          set({ theme })
-          applyEffectiveTheme(theme)
-        })
-      },
-      getEffectiveTheme: () => {
-        const { theme } = get()
-        return theme === 'system' ? getSystemTheme() : theme
-      },
-      sidebarOpen: false,
-      setSidebarOpen: (open) => set({ sidebarOpen: open }),
-      toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
-    }),
-    {
-      name: 'some-icons-ui',
-      storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({ theme: state.theme }),
-      onRehydrateStorage: () => (state) => {
-        if (state) {
-          applyEffectiveTheme(state.theme)
-        }
-      },
-    }
-  )
-)
+export const useUIStore = create<UIState>()((set, get) => ({
+  theme: 'system',
+  setTheme: (theme) => {
+    runThemeUpdate(() => {
+      set({ theme })
+      applyEffectiveTheme(theme)
+    })
+  },
+  getEffectiveTheme: () => {
+    const { theme } = get()
+    return theme === 'system' ? getSystemTheme() : theme
+  },
+  sidebarOpen: false,
+  setSidebarOpen: (open) => set({ sidebarOpen: open }),
+  toggleSidebar: () => set((state) => ({ sidebarOpen: !state.sidebarOpen })),
+}))
 
 export function initTheme() {
-  const stored = localStorage.getItem('some-icons-ui')
-  let theme: Theme = 'system'
-
-  if (stored) {
-    try {
-      const { state } = JSON.parse(stored) as { state?: { theme?: Theme } }
-      if (state?.theme === 'light' || state?.theme === 'dark' || state?.theme === 'system') {
-        theme = state.theme
-      }
-    } catch {
-      // Invalid JSON, use system theme
-    }
-  } else {
-    const legacy = localStorage.getItem('theme')
-    if (legacy === 'light' || legacy === 'dark') {
-      theme = legacy
-      useUIStore.setState({ theme: legacy })
-    }
-  }
-
-  applyEffectiveTheme(theme)
+  applyEffectiveTheme('system')
 
   // Listen for system theme changes when using 'system' preference
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
