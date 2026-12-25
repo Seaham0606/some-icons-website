@@ -26,7 +26,7 @@
   "sideEffects": [
     "**/*.css"
   ],
-  "someIconsCdnBaseUrl": "https://raw.githubusercontent.com/Seaham0606/some-icons-cdn/main/",
+  "someIconsCdnBaseUrl": "https://cdn.jsdelivr.net/gh/Seaham0606/some-icons-cdn@main/",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
