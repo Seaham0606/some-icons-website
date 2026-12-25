@@ -26,7 +26,7 @@
   "sideEffects": [
     "**/*.css"
   ],
-  "someIconsCdnBaseUrl": "https://cdn.jsdelivr.net/gh/Seaham0606/some-icons-cdn@main/",
+  "someIconsCdnBaseUrl": "https://some-icons-cdn.vercel.app/",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",

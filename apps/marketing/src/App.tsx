@@ -4,10 +4,7 @@ import { SI_ICONS, type SomeIcon } from './icons-data'
 
 // ─── CDN ──────────────────────────────────────────────────────────────────────
 
-const CDN_BASE_URL = 'https://cdn.jsdelivr.net/gh/Seaham0606/some-icons-cdn@main/'
-// jsDelivr lets browsers keep a file for a week, so ask it each time whether
-// the file changed.
-const REVALIDATE: RequestInit = { cache: 'no-cache' }
+const CDN_BASE_URL = 'https://some-icons-cdn.vercel.app/'
 
 type IconFiles = { outline?: string; filled?: string }
 
@@ -17,7 +14,7 @@ const inflightFetches = new Map<string, Promise<string>>()
 function fetchSvgPath(path: string): Promise<string> {
   if (svgCache.has(path)) return Promise.resolve(svgCache.get(path)!)
   if (inflightFetches.has(path)) return inflightFetches.get(path)!
-  const promise = fetch(`${CDN_BASE_URL}${path}`, REVALIDATE)
+  const promise = fetch(`${CDN_BASE_URL}${path}`)
     .then(r => { if (!r.ok) throw new Error('fetch failed'); return r.text() })
     .then(text => { svgCache.set(path, text); inflightFetches.delete(path); return text })
     .catch(err => { inflightFetches.delete(path); throw err })
@@ -93,7 +90,7 @@ export default function App() {
 
   // Fetch CDN index once — only to get file paths for our curated icon set
   useEffect(() => {
-    fetch(`${CDN_BASE_URL}index.json`, REVALIDATE)
+    fetch(`${CDN_BASE_URL}index.json`)
       .then(r => r.json())
       .then((data: { icons: Array<{ id: string; files: IconFiles }> }) => {
         const map = new Map<string, IconFiles>()

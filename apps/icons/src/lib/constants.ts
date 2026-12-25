@@ -1,4 +1,4 @@
-export const CDN_BASE_URL = 'https://cdn.jsdelivr.net/gh/Seaham0606/some-icons-cdn@main/'
+export const CDN_BASE_URL = 'https://some-icons-cdn.vercel.app/'
 
 /** Preset swatch grid + info-panel swatches trigger. */
 export const SHOW_COLOR_PRESET_SWATCHES = false
