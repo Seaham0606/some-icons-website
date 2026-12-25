@@ -10,7 +10,7 @@ export interface VariableSettings {
   roundness: number
   /** Corner smoothing (squircle), 0 to 100. */
   smoothing: number
-  /** Stroke width as a percentage of 1px at the 16px drawing size, 75 to 150. */
+  /** Stroke width as a percentage of 1px at the 16px drawing size, 50 to 150. */
   stroke: number
 }
 
