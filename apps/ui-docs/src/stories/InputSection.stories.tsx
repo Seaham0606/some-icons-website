@@ -75,8 +75,8 @@ export const WithLeadingIcon: Story = {
     label: "Section title",
     leadingSlot: (
       <SomeIcon
-        iconName="formatting-pencil-alt"
-        iconStyle="outline"
+        iconName="pencil-alt"
+        iconStyle="line"
         iconSize="2xs"
       />
     ),
@@ -84,12 +84,12 @@ export const WithLeadingIcon: Story = {
 }
 
 export const LeadingIconFilled: Story = {
-  name: "SomeIcon leading (filled)",
+  name: "SomeIcon leading (Fill)",
   args: {
-    label: "Filled style",
+    label: "Fill style",
     leadingSlot: (
       <SomeIcon
-        iconName="formatting-pencil-alt"
+        iconName="pencil-alt"
         iconStyle="fill"
         iconSize="2xs"
       />
@@ -103,15 +103,15 @@ export const WithLeadingAndTrailing: Story = {
     label: "Section title",
     leadingSlot: (
       <SomeIcon
-        iconName="formatting-pencil-alt"
-        iconStyle="outline"
+        iconName="pencil-alt"
+        iconStyle="line"
         iconSize="2xs"
       />
     ),
     trailingSlot: (
       <SomeIcon
-        iconName="interface-search"
-        iconStyle="outline"
+        iconName="search"
+        iconStyle="line"
         iconSize="2xs"
       />
     ),
@@ -123,8 +123,8 @@ export const WithLeadingColor: Story = {
     label: "Accent leading",
     leadingSlot: (
       <SomeIcon
-        iconName="formatting-pencil-alt"
-        iconStyle="outline"
+        iconName="pencil-alt"
+        iconStyle="line"
         iconSize="2xs"
       />
     ),
@@ -145,8 +145,8 @@ export const WithCustomContent: Story = {
     label: "Notes",
     leadingSlot: (
       <SomeIcon
-        iconName="formatting-pencil-alt"
-        iconStyle="outline"
+        iconName="pencil-alt"
+        iconStyle="line"
         iconSize="2xs"
       />
     ),
@@ -181,8 +181,8 @@ export const WithoutContentSlot: Story = {
     label: "Header row only",
     leadingSlot: (
       <SomeIcon
-        iconName="formatting-pencil-alt"
-        iconStyle="outline"
+        iconName="pencil-alt"
+        iconStyle="line"
         iconSize="2xs"
       />
     ),
@@ -206,8 +206,8 @@ export const Collapsible: Story = {
     defaultExpanded: true,
     leadingSlot: (
       <SomeIcon
-        iconName="formatting-pencil-alt"
-        iconStyle="outline"
+        iconName="pencil-alt"
+        iconStyle="line"
         iconSize="2xs"
       />
     ),

@@ -3,6 +3,7 @@
 import * as React from "react"
 import { cn } from "../../utils"
 import { Button } from "../button"
+import { useSlidingThumb } from "../use-sliding-thumb"
 import { SomeIcon, type SomeIconStyle } from "../some-icon"
 
 export interface SegmentedControlOption<T extends string | number> {
@@ -27,7 +28,7 @@ export interface SegmentedControlProps<T extends string | number> {
   cdnBaseUrl?: string
   /**
    * Only used with `leadingIcon` / `trailingIcon` on options (`SomeIcon` style).
-   * @default "outline"
+   * @default "line"
    */
   segmentIconStyle?: SomeIconStyle
 }
@@ -39,15 +40,24 @@ export function SegmentedControl<T extends string | number>({
   className,
   hasError = false,
   cdnBaseUrl,
-  segmentIconStyle = "outline",
+  segmentIconStyle = "line",
 }: SegmentedControlProps<T>) {
+  const root = React.useRef<HTMLDivElement>(null)
+  const thumb = React.useRef<HTMLSpanElement>(null)
+
+
+  // blocks slide behind the segments; the labels stay put
+  useSlidingThumb(root, thumb, '[data-segment-selected="true"]')
+
   return (
     <div
+      ref={root}
       className={cn("ds-segmentedControl", className)}
       data-component="segmented-control"
       data-has-error={hasError ? "true" : "false"}
       role="group"
     >
+      <span ref={thumb} className="ds-segmentedControl__thumb" aria-hidden />
       {options.map((option, index) => {
         const isSelected = value === option.value
         const showLeadingSlot = Boolean(option.leadingIcon)
@@ -65,8 +75,7 @@ export function SegmentedControl<T extends string | number>({
             ) : null}
             <Button
               type="button"
-              variant={isSelected ? "primary" : "transparent"}
-              tint={isSelected ? "inverse" : "default"}
+              variant="transparent"
               size="md"
               radius="md"
               fullWidth={false}

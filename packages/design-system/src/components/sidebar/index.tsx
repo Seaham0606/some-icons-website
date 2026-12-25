@@ -79,7 +79,7 @@ function DefaultThemeButton() {
       variant="transparent"
       size="md"
       aria-label="Theme"
-      iconName="weather-moon"
+      iconName="moon"
       iconStyle="fill"
       contentColor="var(--color-main-tertiary)"
     />
@@ -94,8 +94,8 @@ function DefaultSocialButtons() {
         variant="transparent"
         size="md"
         aria-label="Social placeholder 1"
-        iconName="formatting-pencil-alt"
-        iconStyle="outline"
+        iconName="pencil-alt"
+        iconStyle="line"
         contentColor="var(--color-main-tertiary)"
       />
       <Button
@@ -104,7 +104,7 @@ function DefaultSocialButtons() {
         size="md"
         aria-label="Social placeholder 2"
         iconName="arrow-up-out"
-        iconStyle="outline"
+        iconStyle="line"
         contentColor="var(--color-main-tertiary)"
       />
     </div>

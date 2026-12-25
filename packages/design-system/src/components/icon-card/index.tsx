@@ -31,6 +31,8 @@ export interface IconCardProps
    */
   hoverFilenameLabel?: string
   selected?: boolean
+  /** Highlights the card (e.g. row opened an adjacent info panel). */
+  infoActive?: boolean
   showSelectionControl?: boolean
   previewSlot: React.ReactNode
   onPrimaryClick?: React.MouseEventHandler<HTMLButtonElement>
@@ -41,6 +43,25 @@ export interface IconCardProps
   /** Label next to the check icon; defaults to `"Copied"`. */
   copyFeedbackLabel?: React.ReactNode
   cdnBaseUrl?: string
+}
+
+/** Slides the centred hover label sideways so an edge card's long name stays inside its grid. */
+function keepHoverLabelInGrid(block: HTMLElement) {
+  const label = block.querySelector<HTMLElement>(".ds-iconCard__hoverMeta")
+  const grid = block.closest(".ds-iconGrid")
+  if (!label || !grid) return
+  const card = block.getBoundingClientRect()
+  // the cards' own area: the grid's box without its padding
+  const box = grid.getBoundingClientRect()
+  const padding = getComputedStyle(grid)
+  const bounds = {
+    left: box.left + parseFloat(padding.paddingLeft),
+    right: box.right - parseFloat(padding.paddingRight),
+  }
+  const left = card.left + (card.width - label.offsetWidth) / 2
+  const shift =
+    Math.max(0, bounds.left - left) - Math.max(0, left + label.offsetWidth - bounds.right)
+  label.style.setProperty("--ds-iconCard-hover-shift", `${shift}px`)
 }
 
 const defaultCopyFeedbackPosition: IconCardCopyFeedbackPosition = {
@@ -55,6 +76,7 @@ export const IconCard = React.forwardRef<HTMLButtonElement, IconCardProps>(
       title,
       hoverFilenameLabel,
       selected = false,
+      infoActive = false,
       showSelectionControl = true,
       previewSlot,
       onPrimaryClick,
@@ -88,12 +110,17 @@ export const IconCard = React.forwardRef<HTMLButtonElement, IconCardProps>(
       <>
         <div
           className={cn("ds-iconCard__block", className)}
-          onMouseEnter={onMouseEnter}
+          onMouseEnter={(e) => {
+            keepHoverLabelInGrid(e.currentTarget)
+            onMouseEnter?.(e)
+          }}
+          onFocus={(e) => keepHoverLabelInGrid(e.currentTarget)}
           onMouseLeave={onMouseLeave}
         >
           <div
             className="ds-iconCard__shell"
             data-selected={selected ? "true" : undefined}
+            data-info-active={infoActive ? "true" : undefined}
           >
             <button
               ref={ref}
@@ -116,7 +143,7 @@ export const IconCard = React.forwardRef<HTMLButtonElement, IconCardProps>(
               >
                 {selected ? (
                   <SomeIcon
-                    iconName="symbol-check-circle"
+                    iconName="checkbox-checked"
                     iconStyle="fill"
                     cdnBaseUrl={cdnBaseUrl}
                     iconSize="sm"
@@ -124,8 +151,8 @@ export const IconCard = React.forwardRef<HTMLButtonElement, IconCardProps>(
                   />
                 ) : (
                   <SomeIcon
-                    iconName="interface-button-radio"
-                    iconStyle="outline"
+                    iconName="checkbox-unchecked"
+                    iconStyle="line"
                     cdnBaseUrl={cdnBaseUrl}
                     iconSize="sm"
                     padding="0"
@@ -150,8 +177,8 @@ export const IconCard = React.forwardRef<HTMLButtonElement, IconCardProps>(
             aria-live="polite"
           >
             <SomeIcon
-              iconName="symbol-check-mark"
-              iconStyle="outline"
+              iconName="check-mark"
+              iconStyle="line"
               cdnBaseUrl={cdnBaseUrl}
               iconSize="xs"
               padding="0"

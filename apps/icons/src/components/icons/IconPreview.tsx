@@ -1,15 +1,18 @@
-import { useSvgFetch } from '@/hooks/useSvgFetch'
-import { useColorStore } from '@/stores/colorStore'
+import { useIconSvg } from '@/hooks/useIconSvg'
 import { cn } from '@/lib/utils'
+import type { Icon, IconStyle } from '@/types/icon'
 
 interface IconPreviewProps {
-  path: string | undefined
+  icon: Icon
+  style: IconStyle
   className?: string
+  /** Explicit tint colour for this preview. Defaults to the secondary text colour. */
+  tintColor?: string
 }
 
-export function IconPreview({ path, className }: IconPreviewProps) {
-  const { data: svg, isLoading, error } = useSvgFetch(path)
-  const selectedColor = useColorStore((state) => state.selectedColor)
+export function IconPreview({ icon, style, className, tintColor }: IconPreviewProps) {
+  const { svg, isLoading, error } = useIconSvg(icon, style)
+  const resolvedTint = tintColor ?? 'var(--color-main-secondary)'
 
   if (isLoading) {
     return (
@@ -30,11 +33,28 @@ export function IconPreview({ path, className }: IconPreviewProps) {
     )
   }
 
-  // Normalize SVG for mask usage (ensure it works as a mask)
-  const normalizedSvg = svg
-    .replace(/fill="[^"]*"/gi, 'fill="white"')
-    .replace(/stroke="[^"]*"/gi, 'stroke="white"')
-    .replace(/currentColor/gi, 'white')
+  if (style === 'color') {
+    // Render SVG directly — strip fixed dimensions so the container controls the size
+    const displaySvg = svg.replace(/<svg\b([^>]*)>/i, (_, attrs: string) =>
+      `<svg${attrs.replace(/\s+(?:width|height)="[^"]*"/gi, '')} width="100%" height="100%">`,
+    )
+    return (
+      <div
+        className={cn(className)}
+        dangerouslySetInnerHTML={{ __html: displaySvg }}
+      />
+    )
+  }
+
+  // Normalize SVG for mask usage (ensure it works as a mask). A drawing with cut-outs has its own
+  // SVG mask, whose black and white must stay as they are.
+  const painted = svg.includes('<mask ')
+    ? svg
+    : svg
+        // "none" stays: painting it would fill in the shapes of a stroked (variable) icon
+        .replace(/fill="(?!none")[^"]*"/gi, 'fill="white"')
+        .replace(/stroke="(?!none")[^"]*"/gi, 'stroke="white"')
+  const normalizedSvg = painted.replace(/currentColor/gi, 'white')
 
   const encoded = encodeURIComponent(normalizedSvg)
     .replace(/'/g, '%27')
@@ -46,7 +66,7 @@ export function IconPreview({ path, className }: IconPreviewProps) {
     <div
       className={cn('transition-colors', className)}
       style={{
-        backgroundColor: selectedColor ?? 'var(--color-main-secondary)',
+        backgroundColor: resolvedTint,
         WebkitMaskImage: maskUrl,
         WebkitMaskSize: 'contain',
         WebkitMaskRepeat: 'no-repeat',
