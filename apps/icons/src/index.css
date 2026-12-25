@@ -390,6 +390,11 @@ body {
   flex: 0 0 auto;
 }
 
+/* a lighter block behind the chosen category than the design system's */
+.homepage-categoryList .ds-dropdownMenu__thumb::before {
+  background: var(--color-background-input);
+}
+
 /* scrolling to a category keeps the list's own margin around it, not flush with the panel edge */
 .homepage-categoryRow {
   scroll-margin-block: calc(var(--size-3) + var(--size-1));
