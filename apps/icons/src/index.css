@@ -390,6 +390,11 @@ body {
   flex: 0 0 auto;
 }
 
+/* a lighter block behind the chosen category than the design system's */
+.homepage-categoryList .ds-dropdownMenu__thumb::before {
+  background: var(--color-background-input);
+}
+
 /* scrolling to a category keeps the list's own margin around it, not flush with the panel edge */
 .homepage-categoryRow {
   scroll-margin-block: calc(var(--size-3) + var(--size-1));
@@ -1616,24 +1621,25 @@ body {
   flex-shrink: 0;
 }
 
+/* shorter than the design system's input-sized track */
+.homepage-variableField .ds-slider {
+  height: var(--size-10);
+}
+
+.homepage-variableField .ds-slider__thumb {
+  height: var(--size-5);
+}
+
 .homepage-variableField .ds-slider__fill {
-  background: var(--color-overlay-discovery-weak);
+  background: var(--color-purple-alpha-25);
 }
 
 .homepage-variableField .ds-slider__value {
-  color: var(--color-intent-discovery-strong);
+  color: var(--color-main-secondary);
 }
 
-/* soft at rest, the full accent only while the slider is being used */
 .homepage-variableField .ds-slider__thumb {
-  background: var(--color-purple-alpha-100);
-  transition: background-color var(--ds-motion-base) var(--ds-motion-ease);
-}
-
-.homepage-variableField .ds-slider:hover .ds-slider__thumb,
-.homepage-variableField .ds-slider:active .ds-slider__thumb,
-.homepage-variableField .ds-slider:has(.ds-slider__input:focus-visible) .ds-slider__thumb {
-  background: var(--color-intent-discovery-strong);
+  background: var(--color-white);
 }
 
 .homepage-settingsRow__variable {
