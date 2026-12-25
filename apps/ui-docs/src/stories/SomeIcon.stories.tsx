@@ -88,7 +88,7 @@ export const Default: Story = {
   },
 }
 
-export const Filled: Story = {
+export const Fill: Story = {
   render: (args) => (
     <IconFrame size={24}>
       <SomeIcon {...args} />

@@ -94,7 +94,7 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
   const [svgSnippetCode, setSvgSnippetCode] = useState<string>('')
   const [svgSnippetLoading, setSvgSnippetLoading] = useState(false)
 
-  // The React package ships outline and filled components only, so Color and Variable are SVG-only.
+  // The React package ships Line and Fill components only, so Color and Variable are SVG-only.
   const isVariable = isVariableStyle(style)
   const reactUnavailable = style === 'color' || isVariable
   const svgUnavailable = selectionCount > 1

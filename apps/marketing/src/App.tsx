@@ -277,7 +277,7 @@ export default function App() {
 
   // SVG code preview — fetched from CDN
   const demoFiles = cdnFiles.get('camera')
-  const demoSvgPath = demoFiles ? (demoStyle === 'fill' ? demoFiles.filled : demoFiles.outline) : undefined
+  const demoSvgPath = demoFiles ? (demoStyle === 'fill' ? demoFiles.fill : demoFiles.line) : undefined
   const svgCode = useSvg(demoSvgPath) ?? ''
 
   // Coverage
@@ -306,7 +306,7 @@ export default function App() {
   )
 
   const compareRows = [
-    { key: 'geo',   title: 'Outline & fill share one geometry', desc: 'Both styles built from identical paths',   them: <CheckPartial /> },
+    { key: 'geo',   title: 'Line & Fill share one geometry', desc: 'Both styles built from identical paths',   them: <CheckPartial /> },
     { key: 'grid',  title: 'Drawn on a single 24px grid',       desc: 'Consistent keylines across the whole set', them: <CheckPartial /> },
     { key: 'pixel', title: 'Pixel-tuned for small sizes',       desc: 'Legible and crisp from 12px up',           them: <CheckNo /> },
     { key: 'cc',    title: 'currentColor native',               desc: 'Inherits text color, no recoloring',       them: <CheckYes /> },
@@ -365,7 +365,7 @@ export default function App() {
           </span>
           <h1 style={{ fontSize: 'clamp(42px,7vw,80px)', fontWeight: 760, letterSpacing: '-0.037em', lineHeight: 1.0, maxWidth: '14ch', marginBottom: 24 }}>Icons that fit right&nbsp;in.</h1>
           <p style={{ fontSize: 'clamp(16px,1.65vw,19px)', lineHeight: 1.58, fontWeight: 450, color: 'var(--color-main-secondary)', maxWidth: 560, marginBottom: 36 }}>
-            A growing library of 1,200+ pixel-perfect icons. Outline or fill, any size, tuned to{' '}
+            A growing library of 1,200+ pixel-perfect icons. Line or Fill, any size, tuned to{' '}
             <code style={{ fontFamily: 'ui-monospace,monospace', fontSize: '0.88em', padding: '1px 6px', borderRadius: 6, background: 'var(--color-background-weak)', color: 'var(--color-main-primary)' }}>currentColor</code>.
             <br/>Copy clean SVG or drop straight into Figma, Framer and code.
           </p>
@@ -553,9 +553,9 @@ export default function App() {
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 16 }}>
 
-          {/* outline/fill */}
+          {/* line/fill */}
           <div style={{ padding: 28, border: '1px solid var(--color-border-base)', borderRadius: 18, background: 'var(--color-background-strong)', display: 'flex', flexDirection: 'column' }}>
-            <h3 style={{ fontSize: 17, fontWeight: 680, letterSpacing: '-0.01em' }}>Outline &amp; fill, one geometry</h3>
+            <h3 style={{ fontSize: 17, fontWeight: 680, letterSpacing: '-0.01em' }}>Line &amp; Fill, one geometry</h3>
             <p style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--color-main-secondary)', marginTop: 6 }}>The fill is built from the exact same paths — flip without anything shifting.</p>
             <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 150, margin: '16px 0', color: 'var(--color-main-primary)', background: 'var(--color-background-weak)', borderRadius: 14 }}>
               <CdnSvgIcon ic={demoIc} files={cdnFiles.get('camera')} size={104} fill={demoStyle === 'fill'} />

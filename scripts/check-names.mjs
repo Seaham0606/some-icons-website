@@ -8,8 +8,8 @@ const RETIRED = [
   /variable[\/-](outline|filled)\b/i,
   /\b(variable|round)(Outline|Filled)\b/,
   /["'`\/](outline|filled)["'`\/]/i,
-  /\bfiles\??\.(outline|filled)\b/,
-  />\s*(Outline|Filled)\s*</,
+  /files\??\.(outline|filled)\b/i,
+  /\b(Outline|Filled)\b/,
 ];
 
 const found = execFileSync("git", ["ls-files", "-z", "apps", "packages", "README.md"], { encoding: "utf8" }).split("\0")

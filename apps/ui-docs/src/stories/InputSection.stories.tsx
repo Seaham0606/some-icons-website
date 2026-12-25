@@ -84,9 +84,9 @@ export const WithLeadingIcon: Story = {
 }
 
 export const LeadingIconFilled: Story = {
-  name: "SomeIcon leading (filled)",
+  name: "SomeIcon leading (Fill)",
   args: {
-    label: "Filled style",
+    label: "Fill style",
     leadingSlot: (
       <SomeIcon
         iconName="pencil-alt"

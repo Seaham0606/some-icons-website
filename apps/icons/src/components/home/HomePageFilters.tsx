@@ -47,7 +47,7 @@ export function HomeCategoryList({
   }, [gone, setCategory])
 
   const allCategories = ['all', ...categories]
-  // Filled and Multicolor draw the rows' icons filled, like the grid
+  // Fill and Multicolor draw the rows' icons in Fill, like the grid
   const rowIconStyle = styleSegment(style) === 'fill' ? 'fill' : 'line'
 
   return (
