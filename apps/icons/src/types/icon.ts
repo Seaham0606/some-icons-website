@@ -28,6 +28,15 @@ export type IconStyle = 'outline' | 'filled' | 'color' | 'variable' | 'variableF
 export const isVariableStyle = (style: IconStyle) =>
   style === 'variable' || style === 'variableFilled'
 
+/**
+ * The drawing a style shows. An icon with no filled variable drawing shows its stroke one
+ * under Filled, as the filled set does with the outline icons it has no drawing for.
+ */
+export const stylePath = ({ files }: Icon, style: IconStyle) =>
+  style === 'variableFilled' ? (files.variableFilled ?? files.variable) : files[style]
+
 /** The corner radii that go with a variable style's drawing, if the icon has any. */
-export const cornerDataPath = (icon: Icon, style: IconStyle) =>
-  style === 'variable' ? icon.files.round : style === 'variableFilled' ? icon.files.roundFilled : undefined
+export const cornerDataPath = ({ files }: Icon, style: IconStyle) => {
+  if (!isVariableStyle(style)) return undefined
+  return style === 'variableFilled' && files.variableFilled ? files.roundFilled : files.round
+}

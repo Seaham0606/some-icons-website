@@ -38,7 +38,7 @@ import { useBackdropPresence } from '@/hooks/useBackdropPresence'
 import { useFilteredGridIcons } from '@/hooks/useFilteredGridIcons'
 import { useIcons } from '@/hooks/useIcons'
 import { useChangelog } from '@/hooks/useChangelog'
-import type { Icon, IconStyle } from '@/types/icon'
+import { stylePath, type Icon, type IconStyle } from '@/types/icon'
 import gsap from 'gsap'
 import { EASE_OUT, MOTION_S } from '@/lib/motion'
 import { toast } from 'sonner'
@@ -263,18 +263,21 @@ export default function HomePage() {
       if (!allIcons) return
       const byId = new Map(allIcons.map((ic) => [ic.id, ic]))
       const missing = [...useSelectionStore.getState().selectedIds].filter(
-        (id) => !byId.get(id)?.files[nextStyle],
+        (id) => {
+          const picked = byId.get(id)
+          return !picked || !stylePath(picked, nextStyle)
+        },
       )
       if (missing.length > 0) {
         deselectMany(missing)
         toast(
-          `${missing.length} ${missing.length === 1 ? 'icon' : 'icons'} without a ${nextStyle === 'variableFilled' ? 'variable filled' : nextStyle} version ${missing.length === 1 ? 'was' : 'were'} deselected`,
+          `${missing.length} ${missing.length === 1 ? 'icon' : 'icons'} without a ${nextStyle === 'variableFilled' ? 'variable' : nextStyle} version ${missing.length === 1 ? 'was' : 'were'} deselected`,
         )
       }
       if (
         infoPanelOpen &&
         infoPanelIcon &&
-        !infoPanelIcon.files[nextStyle] &&
+        !stylePath(infoPanelIcon, nextStyle) &&
         useSelectionStore.getState().count === 0
       ) {
         handleInfoPanelClose()

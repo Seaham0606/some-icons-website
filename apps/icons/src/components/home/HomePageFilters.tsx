@@ -2,7 +2,7 @@ import { ScrollEdge } from '@/components/overlay/ScrollEdge'
 import { getCategoryIcon, getCategoryLabel } from '@/lib/category-icons'
 import { getCategories, getCategoryCounts, useIcons } from '@/hooks/useIcons'
 import { useFilterStore } from '@/stores/filterStore'
-import type { IconStyle } from '@/types/icon'
+import { stylePath, type IconStyle } from '@/types/icon'
 import { VariableControls } from '@/components/home/VariableControls'
 import {
   DropdownMenu,
@@ -23,7 +23,7 @@ export function HomeCategoryList({
   const { data: allIcons } = useIcons()
   const style = useFilterStore((s) => s.style)
   // only what exists in the style on screen: its categories, and counts to match
-  const icons = allIcons?.filter((icon) => icon.files[style])
+  const icons = allIcons?.filter((icon) => stylePath(icon, style))
   const categories = getCategories(icons)
   const counts = getCategoryCounts(icons)
   const category = useFilterStore((s) => s.category)

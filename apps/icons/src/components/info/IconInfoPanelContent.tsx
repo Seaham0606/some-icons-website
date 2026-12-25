@@ -26,7 +26,7 @@ import { useExportStore } from '@/stores/exportStore'
 import { useFilterStore } from '@/stores/filterStore'
 import { useSelectionStore } from '@/stores/selectionStore'
 import { useVariableStore } from '@/stores/variableStore'
-import { isVariableStyle, type Icon } from '@/types/icon'
+import { stylePath, isVariableStyle, type Icon } from '@/types/icon'
 import {
   Alert,
   Button,
@@ -124,7 +124,7 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
 
   useEffect(() => {
     if (activeSnippetTab !== 'svg') return
-    if (!icon.files[style]) {
+    if (!stylePath(icon, style)) {
       setSvgSnippetCode('<!-- No SVG available for this style -->')
       return
     }
@@ -300,7 +300,7 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
         if (selectionCount > 1 && allIcons != null) {
           const iconsToExport = [...selectedIds]
             .map((id) => allIcons.find((ic) => ic.id === id))
-            .filter((ic): ic is NonNullable<typeof ic> => ic != null && !!ic.files[style])
+            .filter((ic): ic is NonNullable<typeof ic> => ic != null && !!stylePath(ic, style))
 
           if (iconsToExport.length === 0) throw new Error(`No ${style} variants selected`)
 

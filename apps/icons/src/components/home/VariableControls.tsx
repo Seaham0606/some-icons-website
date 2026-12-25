@@ -57,9 +57,9 @@ interface VariableControlsProps {
 }
 
 /**
- * Variable and Color are switches rather than styles of their own in the picker: Variable
- * width under Outline and Filled, where turning it on shows the settings, and Multicolor
- * under Filled.
+ * Variable and Color are switches rather than styles of their own in the picker: Multicolor
+ * under Filled, and Variable width under Outline and Filled, where turning it on shows the
+ * settings.
  */
 export function VariableControls({ iconStyle, onIconStyleChange }: VariableControlsProps) {
   const outline = iconStyle === 'outline' || iconStyle === 'variable'
@@ -82,7 +82,6 @@ export function VariableControls({ iconStyle, onIconStyleChange }: VariableContr
   return (
     <>
       {outline ? variableSwitch('variable', 'outline') : null}
-      {!outline && hasFilled ? variableSwitch('variableFilled', 'filled') : null}
       {!outline ? (
         <FeatureSwitch
           label="Multicolor"
@@ -93,6 +92,7 @@ export function VariableControls({ iconStyle, onIconStyleChange }: VariableContr
           onCheckedChange={(on) => onIconStyleChange(on ? 'color' : 'filled')}
         />
       ) : null}
+      {!outline && hasFilled ? variableSwitch('variableFilled', 'filled') : null}
       <Reveal open={variable}>
         <SettingField setting="stroke" label="Stroke" min={75} max={150} snapWithin={3} />
         <SettingField setting="roundness" label="Roundness" min={0} max={200} snapWithin={10} />

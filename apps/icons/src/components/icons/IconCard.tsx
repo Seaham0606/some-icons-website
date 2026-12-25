@@ -2,7 +2,7 @@ import { LazyIconPreview } from './LazyIconPreview'
 import { useSelectionStore } from '@/stores/selectionStore'
 import { useFilterStore } from '@/stores/filterStore'
 import { IconCard as IconCardUI } from 'design-system'
-import type { Icon } from '@/types/icon'
+import { stylePath, type Icon } from '@/types/icon'
 import { memo, type MouseEventHandler } from 'react'
 
 interface IconCardProps {
@@ -31,7 +31,7 @@ export const IconCard = memo(function IconCard({
   const style = useFilterStore((state) => state.gridStyle)
   const isSelected = useSelectionStore((state) => state.selectedIds.has(icon.id))
   const toggle = useSelectionStore((state) => state.toggle)
-  const activeFilePath = icon.files[style]
+  const activeFilePath = stylePath(icon, style)
   const hoverFilenameLabel =
     activeFilePath != null && activeFilePath !== ''
       ? basenameWithoutExtension(activeFilePath)
