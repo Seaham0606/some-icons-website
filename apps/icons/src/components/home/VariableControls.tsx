@@ -1,6 +1,7 @@
 import { Reveal } from '@/components/home/Reveal'
+import { useIcons } from '@/hooks/useIcons'
 import { useVariableStore, VARIABLE_DEFAULTS } from '@/stores/variableStore'
-import type { IconStyle } from '@/types/icon'
+import { isVariableStyle, type IconStyle } from '@/types/icon'
 import { Chip, FeatureSwitch, InputField, Slider } from 'design-system'
 
 type Setting = 'roundness' | 'smoothing' | 'stroke'
@@ -57,26 +58,41 @@ interface VariableControlsProps {
 
 /**
  * Variable and Color are switches rather than styles of their own in the picker: Variable
- * under Outline, where turning it on shows the settings, and Color under Filled.
+ * width under Outline and Filled, where turning it on shows the settings, and Multicolor
+ * under Filled.
  */
 export function VariableControls({ iconStyle, onIconStyleChange }: VariableControlsProps) {
   const outline = iconStyle === 'outline' || iconStyle === 'variable'
-  const variable = iconStyle === 'variable'
+  const variable = isVariableStyle(iconStyle)
+  const { data: icons } = useIcons()
+  // no switch until the index has filled drawings to show
+  const hasFilled = icons?.some((icon) => icon.files.variableFilled) ?? false
+
+  const variableSwitch = (on: IconStyle, off: IconStyle) => (
+    <FeatureSwitch
+      label="Variable width"
+      tone="discovery"
+      badge={<Chip variant="accent">Beta</Chip>}
+      checked={iconStyle === on}
+      expanded={iconStyle === on}
+      onCheckedChange={(checked) => onIconStyleChange(checked ? on : off)}
+    />
+  )
 
   return (
     <>
-      <FeatureSwitch
-        label={outline ? 'Variable width' : 'Multicolor'}
-        tone={outline ? 'discovery' : 'highlight'}
-        badge={<Chip variant="accent">Beta</Chip>}
-        checked={variable || iconStyle === 'color'}
-        expanded={variable}
-        onCheckedChange={(on) =>
-          onIconStyleChange(
-            outline ? (on ? 'variable' : 'outline') : on ? 'color' : 'filled',
-          )
-        }
-      />
+      {outline ? variableSwitch('variable', 'outline') : null}
+      {!outline && hasFilled ? variableSwitch('variableFilled', 'filled') : null}
+      {!outline ? (
+        <FeatureSwitch
+          label="Multicolor"
+          tone="highlight"
+          badge={<Chip variant="accent">Beta</Chip>}
+          checked={iconStyle === 'color'}
+          expanded={false}
+          onCheckedChange={(on) => onIconStyleChange(on ? 'color' : 'filled')}
+        />
+      ) : null}
       <Reveal open={variable}>
         <SettingField setting="stroke" label="Stroke" min={75} max={150} snapWithin={3} />
         <SettingField setting="roundness" label="Roundness" min={0} max={200} snapWithin={10} />

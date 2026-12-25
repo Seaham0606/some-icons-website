@@ -95,7 +95,7 @@ export const STYLE_SEGMENT_OPTIONS = [
 
 /** The picker's segment for a style: Variable and Color are switches under Outline and Filled. */
 export const styleSegment = (style: IconStyle): IconStyle =>
-  style === 'variable' ? 'outline' : style === 'color' ? 'filled' : style
+  style === 'variable' ? 'outline' : style === 'color' || style === 'variableFilled' ? 'filled' : style
 
 export interface HomePageFilterStackProps {
   showSearch?: boolean

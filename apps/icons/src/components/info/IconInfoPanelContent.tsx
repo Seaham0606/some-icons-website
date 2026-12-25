@@ -26,7 +26,7 @@ import { useExportStore } from '@/stores/exportStore'
 import { useFilterStore } from '@/stores/filterStore'
 import { useSelectionStore } from '@/stores/selectionStore'
 import { useVariableStore } from '@/stores/variableStore'
-import type { Icon } from '@/types/icon'
+import { isVariableStyle, type Icon } from '@/types/icon'
 import {
   Alert,
   Button,
@@ -95,7 +95,7 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
   const [svgSnippetLoading, setSvgSnippetLoading] = useState(false)
 
   // The React package ships outline and filled components only, so Color and Variable are SVG-only.
-  const isVariable = style === 'variable'
+  const isVariable = isVariableStyle(style)
   const reactUnavailable = style === 'color' || isVariable
   const svgUnavailable = selectionCount > 1
   const alertRef = useRef<HTMLDivElement>(null)

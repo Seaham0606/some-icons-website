@@ -14,6 +14,8 @@ export interface Subpath { start: Pt; segs: Seg[]; closed: boolean }
 export interface Paint {
   fill: boolean;
   stroke: boolean;
+  /** painted white in Figma: it takes away from what is under it */
+  cut?: boolean;
   /** attributes carried through untouched, e.g. opacity or fill-rule */
   extra: Record<string, string>;
 }
@@ -28,6 +30,17 @@ export interface Icon {
   viewBox: [number, number, number, number];
   shapes: Shape[];
   warnings: string[];
+}
+
+/** The shapes in runs that are all drawn or all cut out, in paint order. */
+export function layers(shapes: Shape[]): Shape[][] {
+  const out: Shape[][] = [];
+  for (const s of shapes) {
+    const run = out[out.length - 1];
+    if (run && !!run[0].cut === !!s.cut) run.push(s);
+    else out.push([s]);
+  }
+  return out;
 }
 
 export const fmt = (v: number) => String(Math.round(v * 10000) / 10000);

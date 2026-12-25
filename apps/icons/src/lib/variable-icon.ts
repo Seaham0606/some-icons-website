@@ -3,7 +3,7 @@
 import { findPoints, roundCorners, roundRadius, type Corner } from './icon-core/corners'
 import { heavyAt, moveIcon, movedPoint, type Move } from './icon-core/heavy'
 import { parseSvg } from './icon-core/parse'
-import { toSvg } from './icon-core/write'
+import { toMaskedSvg } from './icon-core/write'
 
 export interface VariableSettings {
   /** 0 = no radius, 100 = the icon's default radii, 200 = every corner rounded. */
@@ -44,5 +44,6 @@ export function renderVariableIcon(
         : c.radius + (roundRadius(c.radius, c.round) - c.radius) * (at - 1),
   }))
   const rounded = roundCorners(icon, rounds, { smoothing: smoothing / 100 })
-  return toSvg(rounded.icon, weight)
+  // what is white in a filled drawing comes out as a hole
+  return toMaskedSvg(rounded.icon, weight)
 }
