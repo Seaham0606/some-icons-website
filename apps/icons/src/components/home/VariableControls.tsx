@@ -8,7 +8,7 @@ type Setting = 'roundness' | 'smoothing' | 'stroke'
 
 /** The snap points of each setting, by percentage. On one, its name shows instead of the number. */
 const SNAP_NAMES: Record<Setting, Readonly<Record<number, string>>> = {
-  roundness: { 0: 'Crisp', 100: 'Default', 200: 'Round' },
+  roundness: { 0: 'Sharp', 100: 'Default', 200: 'Round' },
   smoothing: { 0: 'None', 60: 'iOS', 100: 'Max' },
   stroke: { 75: 'Light', 100: 'Regular', 125: 'Bold', 150: 'Heavy' },
 }
