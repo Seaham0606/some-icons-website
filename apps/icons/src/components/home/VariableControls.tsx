@@ -8,9 +8,9 @@ type Setting = 'roundness' | 'smoothing' | 'stroke'
 
 /** The snap points of each setting, by percentage. On one, its name shows instead of the number. */
 const SNAP_NAMES: Record<Setting, Readonly<Record<number, string>>> = {
-  roundness: { 0: 'Crisp', 100: 'Default', 200: 'Round' },
+  roundness: { 0: 'Sharp', 100: 'Default', 200: 'Round' },
   smoothing: { 0: 'None', 60: 'iOS', 100: 'Max' },
-  stroke: { 75: 'Light', 100: 'Regular', 125: 'Bold', 150: 'Heavy' },
+  stroke: { 50: 'Thin', 75: 'Light', 100: 'Regular', 125: 'Bold', 150: 'Heavy' },
 }
 
 const readout = (setting: Setting, value: number) => SNAP_NAMES[setting][value] ?? `${value}%`
@@ -94,7 +94,7 @@ export function VariableControls({ iconStyle, onIconStyleChange }: VariableContr
       ) : null}
       {!line && hasFill ? variableSwitch('variableFill', 'fill') : null}
       <Reveal open={variable}>
-        <SettingField setting="stroke" label="Stroke" min={75} max={150} snapWithin={3} />
+        <SettingField setting="stroke" label="Stroke" min={50} max={150} snapWithin={3} />
         <SettingField setting="roundness" label="Roundness" min={0} max={200} snapWithin={10} />
         <SettingField
           setting="smoothing"
