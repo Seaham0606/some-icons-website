@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useIcons } from '@/hooks/useIcons'
 import { useFilterStore } from '@/stores/filterStore'
-import type { Icon } from '@/types/icon'
+import { stylePath, type Icon } from '@/types/icon'
 
 function normalizeQuery(s: string): string {
   return s.trim().toLowerCase()
@@ -40,7 +40,7 @@ export function useFilteredGridIcons(): Icon[] {
       result = result.filter((icon) => matches(icon, searchQuery))
     }
 
-    result = result.filter((icon) => icon.files[style])
+    result = result.filter((icon) => stylePath(icon, style))
 
     result = [...result].sort((a, b) => a.id.localeCompare(b.id))
 
