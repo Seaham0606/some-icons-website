@@ -1,6 +1,6 @@
 {
   "name": "@someicons/design-system",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Shared visual language and React components for the Some Icons ecosystem: design tokens (CSS custom properties) plus accessible, themeable React components.",
   "license": "MIT",
   "author": "Seaham0606",

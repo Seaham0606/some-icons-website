@@ -163,7 +163,7 @@ export function ColorField({
               >
                 <SomeIcon
                   iconName="arrow-undo"
-                  iconStyle="outline"
+                  iconStyle="line"
                   iconSize="md"
                   padding="2"
                 />

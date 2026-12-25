@@ -14,6 +14,7 @@ import {
   SomeIcon,
 } from 'design-system'
 import { useEffect, useRef } from 'react'
+import { STYLES } from '../../lib/icon-core/styles'
 
 export function HomeCategoryList({
   listClassName,
@@ -47,7 +48,7 @@ export function HomeCategoryList({
 
   const allCategories = ['all', ...categories]
   // Filled and Multicolor draw the rows' icons filled, like the grid
-  const rowIconStyle = styleSegment(style) === 'filled' ? 'fill' : 'outline'
+  const rowIconStyle = styleSegment(style) === 'fill' ? 'fill' : 'line'
 
   return (
     <DropdownMenu
@@ -89,13 +90,13 @@ export function HomeCategoryList({
 }
 
 export const STYLE_SEGMENT_OPTIONS = [
-  { value: 'outline' as const, label: 'Outline' },
-  { value: 'filled' as const, label: 'Filled' },
+  { value: 'line' as const, label: STYLES.line.name },
+  { value: 'fill' as const, label: STYLES.fill.name },
 ] satisfies ReadonlyArray<{ value: IconStyle; label: string }>
 
-/** The picker's segment for a style: Variable and Color are switches under Outline and Filled. */
+/** The picker's segment for a style: Variable and Color are switches under Line and Fill. */
 export const styleSegment = (style: IconStyle): IconStyle =>
-  style === 'variable' ? 'outline' : style === 'color' || style === 'variableFilled' ? 'filled' : style
+  style === 'variableLine' ? 'line' : style === 'color' || style === 'variableFill' ? 'fill' : style
 
 export interface HomePageFilterStackProps {
   showSearch?: boolean
@@ -137,7 +138,7 @@ export function HomePageFilterStack({
                     leadingSlot={
                       <SomeIcon
                         iconName="search"
-                        iconStyle="outline"
+                        iconStyle="line"
                         iconSize="md"
                         padding="2"
                       />
@@ -157,7 +158,7 @@ export function HomePageFilterStack({
                         >
                           <SomeIcon
                             iconName="multiply"
-                            iconStyle="outline"
+                            iconStyle="line"
                             iconSize="sm"
                             padding="050"
                             color="var(--color-main-quaternary)"

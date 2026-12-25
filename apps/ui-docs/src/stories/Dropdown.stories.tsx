@@ -9,7 +9,7 @@ import {
 const slotIcon = (
   <SomeIcon
     iconName="pencil-alt"
-    iconStyle="outline"
+    iconStyle="line"
     iconSize="md"
     padding="2"
   />

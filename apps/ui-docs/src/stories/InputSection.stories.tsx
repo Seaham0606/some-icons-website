@@ -76,7 +76,7 @@ export const WithLeadingIcon: Story = {
     leadingSlot: (
       <SomeIcon
         iconName="pencil-alt"
-        iconStyle="outline"
+        iconStyle="line"
         iconSize="2xs"
       />
     ),
@@ -104,14 +104,14 @@ export const WithLeadingAndTrailing: Story = {
     leadingSlot: (
       <SomeIcon
         iconName="pencil-alt"
-        iconStyle="outline"
+        iconStyle="line"
         iconSize="2xs"
       />
     ),
     trailingSlot: (
       <SomeIcon
         iconName="search"
-        iconStyle="outline"
+        iconStyle="line"
         iconSize="2xs"
       />
     ),
@@ -124,7 +124,7 @@ export const WithLeadingColor: Story = {
     leadingSlot: (
       <SomeIcon
         iconName="pencil-alt"
-        iconStyle="outline"
+        iconStyle="line"
         iconSize="2xs"
       />
     ),
@@ -146,7 +146,7 @@ export const WithCustomContent: Story = {
     leadingSlot: (
       <SomeIcon
         iconName="pencil-alt"
-        iconStyle="outline"
+        iconStyle="line"
         iconSize="2xs"
       />
     ),
@@ -182,7 +182,7 @@ export const WithoutContentSlot: Story = {
     leadingSlot: (
       <SomeIcon
         iconName="pencil-alt"
-        iconStyle="outline"
+        iconStyle="line"
         iconSize="2xs"
       />
     ),
@@ -207,7 +207,7 @@ export const Collapsible: Story = {
     leadingSlot: (
       <SomeIcon
         iconName="pencil-alt"
-        iconStyle="outline"
+        iconStyle="line"
         iconSize="2xs"
       />
     ),

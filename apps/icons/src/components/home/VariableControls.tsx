@@ -58,15 +58,15 @@ interface VariableControlsProps {
 
 /**
  * Variable and Color are switches rather than styles of their own in the picker: Multicolor
- * under Filled, and Variable width under Outline and Filled, where turning it on shows the
+ * under Fill, and Variable width under Line and Fill, where turning it on shows the
  * settings.
  */
 export function VariableControls({ iconStyle, onIconStyleChange }: VariableControlsProps) {
-  const outline = iconStyle === 'outline' || iconStyle === 'variable'
+  const line = iconStyle === 'line' || iconStyle === 'variableLine'
   const variable = isVariableStyle(iconStyle)
   const { data: icons } = useIcons()
-  // no switch until the index has filled drawings to show
-  const hasFilled = icons?.some((icon) => icon.files.variableFilled) ?? false
+  // no switch until the index has Variable/Fill drawings to show
+  const hasFill = icons?.some((icon) => icon.files.variableFill) ?? false
 
   const variableSwitch = (on: IconStyle, off: IconStyle) => (
     <FeatureSwitch
@@ -81,18 +81,18 @@ export function VariableControls({ iconStyle, onIconStyleChange }: VariableContr
 
   return (
     <>
-      {outline ? variableSwitch('variable', 'outline') : null}
-      {!outline ? (
+      {line ? variableSwitch('variableLine', 'line') : null}
+      {!line ? (
         <FeatureSwitch
           label="Multicolor"
           tone="highlight"
           badge={<Chip variant="accent">Beta</Chip>}
           checked={iconStyle === 'color'}
           expanded={false}
-          onCheckedChange={(on) => onIconStyleChange(on ? 'color' : 'filled')}
+          onCheckedChange={(on) => onIconStyleChange(on ? 'color' : 'fill')}
         />
       ) : null}
-      {!outline && hasFilled ? variableSwitch('variableFilled', 'filled') : null}
+      {!line && hasFill ? variableSwitch('variableFill', 'fill') : null}
       <Reveal open={variable}>
         <SettingField setting="stroke" label="Stroke" min={75} max={150} snapWithin={3} />
         <SettingField setting="roundness" label="Roundness" min={0} max={200} snapWithin={10} />

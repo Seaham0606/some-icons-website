@@ -95,7 +95,7 @@ function DefaultSocialButtons() {
         size="md"
         aria-label="Social placeholder 1"
         iconName="pencil-alt"
-        iconStyle="outline"
+        iconStyle="line"
         contentColor="var(--color-main-tertiary)"
       />
       <Button
@@ -104,7 +104,7 @@ function DefaultSocialButtons() {
         size="md"
         aria-label="Social placeholder 2"
         iconName="arrow-up-out"
-        iconStyle="outline"
+        iconStyle="line"
         contentColor="var(--color-main-tertiary)"
       />
     </div>

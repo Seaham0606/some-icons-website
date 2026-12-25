@@ -39,7 +39,7 @@ function Toaster(props: ToasterProps) {
         info: (
           <SomeIcon
             iconName="information-circle"
-            iconStyle="outline"
+            iconStyle="line"
             iconSize="lg"
             padding="0"
           />
@@ -55,7 +55,7 @@ function Toaster(props: ToasterProps) {
         error: (
           <SomeIcon
             iconName="warning-octagon"
-            iconStyle="outline"
+            iconStyle="line"
             iconSize="lg"
             padding="0"
           />
@@ -63,7 +63,7 @@ function Toaster(props: ToasterProps) {
         loading: (
           <SomeIcon
             iconName="loading"
-            iconStyle="outline"
+            iconStyle="line"
             iconSize="lg"
             padding="0"
             className="animate-spin"

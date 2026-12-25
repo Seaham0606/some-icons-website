@@ -120,7 +120,7 @@ function ButtonAnimatedStrip({
     <div className="ds-button-icon-strip__cell" key={key}>
       <SomeIcon
         iconName={spec.iconName}
-        iconStyle={spec.iconStyle ?? "outline"}
+        iconStyle={spec.iconStyle ?? "line"}
         cdnBaseUrl={cdnBaseUrl}
         iconSize={iconSize}
         color={spec.color}
@@ -218,7 +218,7 @@ export function Button(props: ButtonProps) {
     leadingSlot,
     trailingSlot,
     iconName,
-    iconStyle = "outline",
+    iconStyle = "line",
     iconPlacement = "start",
     cdnBaseUrl,
     href,

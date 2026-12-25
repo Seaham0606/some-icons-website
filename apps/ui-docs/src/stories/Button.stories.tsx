@@ -4,7 +4,7 @@ import { Button, type ButtonStateIcon } from "design-system"
 
 const demoStripIcons: [ButtonStateIcon, ButtonStateIcon] = [
   { iconName: "moon", iconStyle: "fill" },
-  { iconName: "sun", iconStyle: "outline" },
+  { iconName: "sun", iconStyle: "line" },
 ]
 
 /** Tiny demo icons — `currentColor` so they follow button text color. */

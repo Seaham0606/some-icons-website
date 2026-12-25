@@ -152,7 +152,7 @@ export const IconCard = React.forwardRef<HTMLButtonElement, IconCardProps>(
                 ) : (
                   <SomeIcon
                     iconName="checkbox-unchecked"
-                    iconStyle="outline"
+                    iconStyle="line"
                     cdnBaseUrl={cdnBaseUrl}
                     iconSize="sm"
                     padding="0"
@@ -178,7 +178,7 @@ export const IconCard = React.forwardRef<HTMLButtonElement, IconCardProps>(
           >
             <SomeIcon
               iconName="check-mark"
-              iconStyle="outline"
+              iconStyle="line"
               cdnBaseUrl={cdnBaseUrl}
               iconSize="xs"
               padding="0"

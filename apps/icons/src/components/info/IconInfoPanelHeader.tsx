@@ -22,7 +22,7 @@ export function IconInfoPanelHeader({ onClose }: IconInfoPanelHeaderProps) {
           leadingSlot={
             <SomeIcon
               iconName="multiply"
-              iconStyle="outline"
+              iconStyle="line"
               iconSize="md"
               padding="0"
               color="var(--color-main-tertiary)"

@@ -39,11 +39,11 @@ function kebabCaseToPascalCase(kebab: string): string {
 
 /**
  * Public name for a React icon component in `@someicons/icons-react`:
- * PascalCase from the icon `id`, with `Filled` appended for filled variants.
+ * PascalCase from the icon `id`, with `Fill` appended for Fill variants.
  */
 export function iconIdToReactExportName(iconId: string, style: IconStyle): string {
   const pascal = kebabCaseToPascalCase(iconId)
-  return style === 'filled' ? `${pascal}Filled` : pascal
+  return style === 'fill' ? `${pascal}Fill` : pascal
 }
 
 /**

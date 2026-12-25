@@ -21,8 +21,8 @@ let gridTimer: ReturnType<typeof setTimeout> | undefined
 export const useFilterStore = create<FilterState>((set) => ({
   searchQuery: '',
   category: 'all',
-  style: 'outline',
-  gridStyle: 'outline',
+  style: 'line',
+  gridStyle: 'line',
   setSearchQuery: (query) => set({ searchQuery: query }),
   setCategory: (category) =>
     set((state) => {
@@ -39,6 +39,6 @@ export const useFilterStore = create<FilterState>((set) => ({
   },
   reset: () => {
     clearTimeout(gridTimer)
-    set({ searchQuery: '', category: 'all', style: 'outline', gridStyle: 'outline' })
+    set({ searchQuery: '', category: 'all', style: 'line', gridStyle: 'line' })
   },
 }))

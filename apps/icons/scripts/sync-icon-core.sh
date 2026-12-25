@@ -4,7 +4,7 @@
 set -e
 here=$(cd "$(dirname "$0")/.." && pwd)
 from=${1:-"$here/../../../some-tools/icon-tool/core"}
-for file in model parse write fillet corners heavy; do
+for file in model parse write fillet corners heavy styles; do
   { printf '// Copied from some-tools/icon-tool/core/%s.ts by scripts/sync-icon-core.sh. Do not edit.\n' "$file"
     cat "$from/$file.ts"; } > "$here/src/lib/icon-core/$file.ts"
 done

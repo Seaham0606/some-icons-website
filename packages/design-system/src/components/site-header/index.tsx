@@ -150,7 +150,7 @@ export function SiteHeader({
                       leadingSlot={
                         <SomeIcon
                           iconName="search"
-                          iconStyle="outline"
+                          iconStyle="line"
                           iconSize="md"
                           padding="2"
                         />
@@ -170,7 +170,7 @@ export function SiteHeader({
                           >
                             <SomeIcon
                               iconName="multiply"
-                              iconStyle="outline"
+                              iconStyle="line"
                               iconSize="sm"
                               padding="050"
                               color="var(--color-main-quaternary)"

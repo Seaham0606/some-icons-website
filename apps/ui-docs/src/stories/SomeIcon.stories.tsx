@@ -45,7 +45,7 @@ const meta: Meta<typeof SomeIcon> = {
     },
     iconStyle: {
       control: "select",
-      options: ["outline", "fill"],
+      options: ["line", "fill"],
     },
     cdnBaseUrl: {
       control: "text",
@@ -82,7 +82,7 @@ export const Default: Story = {
   ),
   args: {
     iconName: "pencil-alt",
-    iconStyle: "outline",
+    iconStyle: "line",
     iconSize: "md",
     padding: "0",
   },
@@ -110,7 +110,7 @@ export const AccentColor: Story = {
   ),
   args: {
     iconName: "arrow-up-out",
-    iconStyle: "outline",
+    iconStyle: "line",
     color: "var(--color-intent-accent)",
     iconSize: "md",
     padding: "0",
@@ -127,7 +127,7 @@ export const LargerFrame: Story = {
   ),
   args: {
     iconName: "arrow-up-out",
-    iconStyle: "outline",
+    iconStyle: "line",
     iconSize: "md",
     padding: "2",
   },
@@ -143,7 +143,7 @@ export const InputSlot: Story = {
   ),
   args: {
     iconName: "search",
-    iconStyle: "outline",
+    iconStyle: "line",
     iconSize: "md",
     padding: "2",
   },
@@ -159,7 +159,7 @@ export const InputSectionLeading: Story = {
   ),
   args: {
     iconName: "pencil-alt",
-    iconStyle: "outline",
+    iconStyle: "line",
     iconSize: "2xs",
     padding: "0",
   },

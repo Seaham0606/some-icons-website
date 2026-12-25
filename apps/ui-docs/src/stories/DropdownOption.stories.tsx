@@ -26,7 +26,7 @@ export const Default: Story = {
     leadingSlot: (
       <SomeIcon
         iconName="interface-cursor"
-        iconStyle="outline"
+        iconStyle="line"
         iconSize="sm"
         padding="050"
       />
@@ -44,7 +44,7 @@ export const WithCheckbox: Story = {
         leadingSlot={
           <SomeIcon
             iconName="interface-cursor"
-            iconStyle="outline"
+            iconStyle="line"
             iconSize="sm"
             padding="050"
           />

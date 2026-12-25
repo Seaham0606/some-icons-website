@@ -38,7 +38,8 @@ import { useBackdropPresence } from '@/hooks/useBackdropPresence'
 import { useFilteredGridIcons } from '@/hooks/useFilteredGridIcons'
 import { useIcons } from '@/hooks/useIcons'
 import { useChangelog } from '@/hooks/useChangelog'
-import { stylePath, type Icon, type IconStyle } from '@/types/icon'
+import { isVariableStyle, stylePath, type Icon, type IconStyle } from '@/types/icon'
+import { STYLES } from '@/lib/icon-core/styles'
 import gsap from 'gsap'
 import { EASE_OUT, MOTION_S } from '@/lib/motion'
 import { toast } from 'sonner'
@@ -271,7 +272,7 @@ export default function HomePage() {
       if (missing.length > 0) {
         deselectMany(missing)
         toast(
-          `${missing.length} ${missing.length === 1 ? 'icon' : 'icons'} without a ${nextStyle === 'variableFilled' ? 'variable' : nextStyle} version ${missing.length === 1 ? 'was' : 'were'} deselected`,
+          `${missing.length} ${missing.length === 1 ? 'icon' : 'icons'} without a ${isVariableStyle(nextStyle) ? 'variable' : STYLES[nextStyle].name} version ${missing.length === 1 ? 'was' : 'were'} deselected`,
         )
       }
       if (
@@ -421,7 +422,7 @@ export default function HomePage() {
                       leadingSlot={
                         <SomeIcon
                           iconName="search"
-                          iconStyle="outline"
+                          iconStyle="line"
                           iconSize="md"
                           padding="2"
                         />
@@ -441,7 +442,7 @@ export default function HomePage() {
                           >
                             <SomeIcon
                               iconName="multiply"
-                              iconStyle="outline"
+                              iconStyle="line"
                               iconSize="sm"
                               padding="050"
                               color="var(--color-main-quaternary)"
@@ -467,7 +468,7 @@ export default function HomePage() {
                     leadingSlot={
                       <SomeIcon
                         iconName="search"
-                        iconStyle="outline"
+                        iconStyle="line"
                         iconSize="md"
                         padding="050"
                       />
@@ -486,7 +487,7 @@ export default function HomePage() {
                   leadingSlot={
                     <SomeIcon
                       iconName="settings-slider"
-                      iconStyle="outline"
+                      iconStyle="line"
                       iconSize="md"
                       padding="050"
                     />
@@ -504,7 +505,7 @@ export default function HomePage() {
                   leadingSlot={
                     <SomeIcon
                       iconName="menu-hamburger"
-                      iconStyle="outline"
+                      iconStyle="line"
                       iconSize="md"
                       padding="050"
                     />
@@ -597,7 +598,7 @@ export default function HomePage() {
                           leadingSlot={
                             <SomeIcon
                               iconName="check-multiple"
-                              iconStyle="outline"
+                              iconStyle="line"
                               iconSize="md"
                               padding="0"
                             />
@@ -615,7 +616,7 @@ export default function HomePage() {
                           leadingSlot={
                             <SomeIcon
                               iconName="multiply"
-                              iconStyle="outline"
+                              iconStyle="line"
                               iconSize="md"
                               padding="0"
                             />

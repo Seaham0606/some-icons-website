@@ -6,7 +6,7 @@ import { SI_ICONS, type SomeIcon } from './icons-data'
 
 const CDN_BASE_URL = 'https://some-icons-cdn.vercel.app/'
 
-type IconFiles = { outline?: string; filled?: string }
+type IconFiles = { line?: string; fill?: string }
 
 const svgCache = new Map<string, string>()
 const inflightFetches = new Map<string, Promise<string>>()
@@ -45,7 +45,7 @@ function CdnSvgIcon({ ic, files, size = 24, fill = false, color }: {
   fill?: boolean
   color?: string
 }) {
-  const path = files ? (fill ? files.filled : files.outline) : undefined
+  const path = files ? (fill ? files.fill : files.line) : undefined
   const svg = useSvg(path)
 
   if (!svg) return <span style={{ display: 'block', width: size, height: size }} />
@@ -74,10 +74,10 @@ export default function App() {
   })
   const [cdnFiles, setCdnFiles] = useState<Map<string, IconFiles>>(new Map())
   const [query, setQuery] = useState('')
-  const [style, setStyle] = useState<'outline' | 'fill'>('outline')
+  const [style, setStyle] = useState<'line' | 'fill'>('line')
   const [cat, setCat] = useState('All')
   const [copiedId, setCopiedId] = useState<string | null>(null)
-  const [demoStyle, setDemoStyle] = useState<'outline' | 'fill'>('outline')
+  const [demoStyle, setDemoStyle] = useState<'line' | 'fill'>('line')
   const [demoColorIdx, setDemoColorIdx] = useState(1)
   const [gridIdx, setGridIdx] = useState(0)
   const [svgCopied, setSvgCopied] = useState(false)
@@ -106,8 +106,8 @@ export default function App() {
     const priority = ['camera','heart','settings','search','home','user','calendar','file','arrow-right','bell','bookmark','shopping-bag','mail','image','star','download','play','grid','chevron-right','lock','cloud','tag']
     priority.forEach(id => {
       const files = cdnFiles.get(id)
-      if (files?.outline) fetchSvgPath(files.outline).catch(() => {})
-      if (files?.filled) fetchSvgPath(files.filled).catch(() => {})
+      if (files?.line) fetchSvgPath(files.line).catch(() => {})
+      if (files?.fill) fetchSvgPath(files.fill).catch(() => {})
     })
   }, [cdnFiles])
 
@@ -188,7 +188,7 @@ export default function App() {
 
   async function copyIcon(ic: SomeIcon) {
     const files = cdnFiles.get(ic.id)
-    const path = files ? (style === 'fill' ? files.filled : files.outline) : undefined
+    const path = files ? (style === 'fill' ? files.fill : files.line) : undefined
     if (!path) return
     try {
       const svg = await fetchSvgPath(path)
@@ -201,7 +201,7 @@ export default function App() {
 
   async function copyDemoSvg() {
     const files = cdnFiles.get('camera')
-    const path = files ? (demoStyle === 'fill' ? files.filled : files.outline) : undefined
+    const path = files ? (demoStyle === 'fill' ? files.fill : files.line) : undefined
     if (!path) return
     try {
       const svg = await fetchSvgPath(path)
@@ -395,7 +395,7 @@ export default function App() {
                 )}
               </div>
               <div style={{ display: 'flex', gap: 3, padding: 2, borderRadius: 10, border: '1px solid var(--color-border-weak)', background: 'var(--color-background-input)', height: 44 }}>
-                <button onClick={() => setStyle('outline')} style={segStyle(style === 'outline')}>Outline</button>
+                <button onClick={() => setStyle('line')} style={segStyle(style === 'line')}>Line</button>
                 <button onClick={() => setStyle('fill')} style={segStyle(style === 'fill')}>Fill</button>
               </div>
             </div>
@@ -561,7 +561,7 @@ export default function App() {
               <CdnSvgIcon ic={demoIc} files={cdnFiles.get('camera')} size={104} fill={demoStyle === 'fill'} />
             </div>
             <div style={{ display: 'flex', gap: 3, padding: 2, borderRadius: 10, border: '1px solid var(--color-border-weak)', background: 'var(--color-background-input)', height: 42, alignSelf: 'flex-start' }}>
-              <button onClick={() => setDemoStyle('outline')} style={segStyle(demoStyle === 'outline')}>Outline</button>
+              <button onClick={() => setDemoStyle('line')} style={segStyle(demoStyle === 'line')}>Line</button>
               <button onClick={() => setDemoStyle('fill')} style={segStyle(demoStyle === 'fill')}>Fill</button>
             </div>
           </div>

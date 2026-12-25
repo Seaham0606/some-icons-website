@@ -112,7 +112,7 @@ function ChangelogMobileHeader() {
         >
           <SomeIcon
             iconName="arrow-left-triangle"
-            iconStyle="outline"
+            iconStyle="line"
             iconSize="xs"
             padding="0"
           />
@@ -126,9 +126,9 @@ function ChangelogMobileHeader() {
         aria-label={sidebarOpen ? 'Close menu' : 'Open menu'}
       >
         {sidebarOpen ? (
-          <SomeIcon iconName="arrow-up-triangle" iconStyle="outline" iconSize="md" padding="0" />
+          <SomeIcon iconName="arrow-up-triangle" iconStyle="line" iconSize="md" padding="0" />
         ) : (
-          <SomeIcon iconName="arrow-down-triangle" iconStyle="outline" iconSize="md" padding="0" />
+          <SomeIcon iconName="arrow-down-triangle" iconStyle="line" iconSize="md" padding="0" />
         )}
       </button>
     </header>

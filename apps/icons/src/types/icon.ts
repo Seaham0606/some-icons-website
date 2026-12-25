@@ -1,15 +1,16 @@
+import type { StyleId } from '../lib/icon-core/styles'
 export interface IconFile {
-  outline?: string
-  filled?: string
+  line?: string
+  fill?: string
   color?: string
   /** Stroke-only drawing. */
-  variable?: string
-  /** The variable drawing of the filled icon: black shapes, white cut-outs. */
-  variableFilled?: string
-  /** `name.data.json` from the Icon Tool: corner radii for the variable drawing. */
-  round?: string
-  /** The same for the filled drawing. */
-  roundFilled?: string
+  variableLine?: string
+  /** The variable drawing of the fill icon: black shapes, white cut-outs. */
+  variableFill?: string
+  /** `name.data.json` from the Icon Tool: corner radii for the Variable/Line drawing. */
+  roundLine?: string
+  /** The same for the Variable/Fill drawing. */
+  roundFill?: string
 }
 
 export interface Icon {
@@ -23,20 +24,20 @@ export interface IconIndex {
   icons: Icon[]
 }
 
-export type IconStyle = 'outline' | 'filled' | 'color' | 'variable' | 'variableFilled'
+export type IconStyle = StyleId
 
 export const isVariableStyle = (style: IconStyle) =>
-  style === 'variable' || style === 'variableFilled'
+  style === 'variableLine' || style === 'variableFill'
 
 /**
- * The drawing a style shows. An icon with no filled variable drawing shows its stroke one
- * under Filled, as the filled set does with the outline icons it has no drawing for.
+ * The drawing a style shows. An icon with no Variable/Fill drawing shows its Variable/Line one
+ * under Fill, as the Fill set does with the Line icons it has no drawing for.
  */
 export const stylePath = ({ files }: Icon, style: IconStyle) =>
-  style === 'variableFilled' ? (files.variableFilled ?? files.variable) : files[style]
+  style === 'variableFill' ? (files.variableFill ?? files.variableLine) : files[style]
 
 /** The corner radii that go with a variable style's drawing, if the icon has any. */
 export const cornerDataPath = ({ files }: Icon, style: IconStyle) => {
   if (!isVariableStyle(style)) return undefined
-  return style === 'variableFilled' && files.variableFilled ? files.roundFilled : files.round
+  return style === 'variableFill' && files.variableFill ? files.roundFill : files.roundLine
 }

@@ -28,7 +28,7 @@ export interface SegmentedControlProps<T extends string | number> {
   cdnBaseUrl?: string
   /**
    * Only used with `leadingIcon` / `trailingIcon` on options (`SomeIcon` style).
-   * @default "outline"
+   * @default "line"
    */
   segmentIconStyle?: SomeIconStyle
 }
@@ -40,7 +40,7 @@ export function SegmentedControl<T extends string | number>({
   className,
   hasError = false,
   cdnBaseUrl,
-  segmentIconStyle = "outline",
+  segmentIconStyle = "line",
 }: SegmentedControlProps<T>) {
   const root = React.useRef<HTMLDivElement>(null)
   const thumb = React.useRef<HTMLSpanElement>(null)

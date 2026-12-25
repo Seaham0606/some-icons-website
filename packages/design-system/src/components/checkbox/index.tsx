@@ -48,7 +48,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
           <span className="ds-checkbox__glyph ds-checkbox__glyph--unchecked">
             <SomeIcon
               iconName="checkbox-unchecked"
-              iconStyle="outline"
+              iconStyle="line"
               iconSize="sm"
               padding="050"
             />

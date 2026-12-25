@@ -34,7 +34,7 @@ export function Scroller({
       tabIndex={visible ? undefined : -1}
       onClick={onClick}
     >
-      <SomeIcon iconName={iconName} iconStyle="outline" cdnBaseUrl={cdnBaseUrl} iconSize="sm" />
+      <SomeIcon iconName={iconName} iconStyle="line" cdnBaseUrl={cdnBaseUrl} iconSize="sm" />
     </button>
   )
 }

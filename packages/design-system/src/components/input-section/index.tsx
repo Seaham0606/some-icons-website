@@ -111,7 +111,7 @@ export function InputSection({
           iconName={
             expanded ? "interface-collapse" : "interface-expand"
           }
-          iconStyle="outline"
+          iconStyle="line"
           iconSize="sm"
           padding="050"
           color="var(--color-main-quaternary)"
