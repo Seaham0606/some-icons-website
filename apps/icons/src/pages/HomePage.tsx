@@ -268,7 +268,7 @@ export default function HomePage() {
       if (missing.length > 0) {
         deselectMany(missing)
         toast(
-          `${missing.length} ${missing.length === 1 ? 'icon' : 'icons'} without a ${nextStyle} version ${missing.length === 1 ? 'was' : 'were'} deselected`,
+          `${missing.length} ${missing.length === 1 ? 'icon' : 'icons'} without a ${nextStyle === 'variableFilled' ? 'variable filled' : nextStyle} version ${missing.length === 1 ? 'was' : 'were'} deselected`,
         )
       }
       if (

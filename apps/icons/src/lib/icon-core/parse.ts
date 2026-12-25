@@ -203,6 +203,16 @@ const KEPT = ["fill-rule", "clip-rule", "opacity", "fill-opacity", "stroke-opaci
 const DRAWABLE = ["path", "rect", "circle", "ellipse", "line", "polyline", "polygon"];
 const HIDDEN = ["defs", "clipPath", "mask", "title", "desc", "metadata", "style"];
 
+const white = (v: string | undefined) => ["white", "#fff", "#ffffff"].includes(v?.trim().toLowerCase() ?? "");
+
+/** A shape painted white cuts out. One with a black fill and a white stroke is drawn, then cut. */
+function split(shape: Shape, a: Attrs): Shape[] {
+  const fill = shape.fill && white(a.fill), stroke = shape.stroke && white(a.stroke);
+  if (!fill && !stroke) return [shape];
+  if ((fill || !shape.fill) && (stroke || !shape.stroke)) return [{ ...shape, cut: true }];
+  return [{ ...shape, fill: !fill, stroke: !stroke }, { ...shape, fill, stroke, cut: true }];
+}
+
 export function parseSvg(text: string): Icon {
   const source = text.replace(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE[^>]*>/gi, "");
   const tags = source.matchAll(/<(\/?)([A-Za-z][\w:-]*)((?:\s+[\w:-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>/g);
@@ -273,13 +283,13 @@ export function parseSvg(text: string): Icon {
       const similar = Math.abs(sx - sy) < 1e-6 && Math.abs(matrix[0] * matrix[2] + matrix[1] * matrix[3]) < 1e-6;
       if (rx === ry && similar) {
         const c = apply(matrix, { x: cx, y: cy });
-        shapes.push({ kind: "circle", cx: c.x, cy: c.y, r: rx * sx, ...paint });
+        shapes.push(...split({ kind: "circle", cx: c.x, cy: c.y, r: rx * sx, ...paint }, a));
         continue;
       }
       subs = [ellipse(cx, cy, rx, ry)];
     }
 
-    if (subs.length) shapes.push({ kind: "path", subs: subs.map((s) => transformSub(s, matrix)), ...paint });
+    if (subs.length) shapes.push(...split({ kind: "path", subs: subs.map((s) => transformSub(s, matrix)), ...paint }, a));
   }
 
   if (!root) throw new Error("Not an SVG file.");

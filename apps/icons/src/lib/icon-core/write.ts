@@ -1,7 +1,7 @@
 // Copied from some-tools/icon-tool/core/write.ts by scripts/sync-icon-core.sh. Do not edit.
 // Writes the finished SVG: currentColor only, one stroke width, round caps and joins.
 
-import { dist, fmt, samePoint, type Icon, type Pt, type Subpath } from "./model.ts";
+import { dist, fmt, layers, samePoint, type Icon, type Pt, type Shape, type Subpath } from "./model.ts";
 
 export const weightToPx = (weight: number) => 1 + (weight - 400) * 0.0025;
 
@@ -33,16 +33,43 @@ export function pathData(subs: Subpath[]): string {
   }).join("");
 }
 
+function element(shape: Shape, width: string, color: string) {
+  const attrs: string[] = shape.kind === "path"
+    ? [`d="${pathData(shape.subs)}"`]
+    : [`cx="${fmt(shape.cx)}"`, `cy="${fmt(shape.cy)}"`, `r="${fmt(shape.r)}"`];
+  if (shape.fill) attrs.push(`fill="${color}"`);
+  if (shape.stroke) attrs.push(`stroke="${color}"`, `stroke-width="${width}"`, `stroke-linecap="round"`, `stroke-linejoin="round"`);
+  for (const [k, v] of Object.entries(shape.extra)) attrs.push(`${k}="${v.replace(/[<>"&]/g, "")}"`);
+  return `<${shape.kind} ${attrs.join(" ")}/>`;
+}
+
+const svgOf = (icon: Icon, body: string) =>
+  `<svg width="${fmt(icon.width)}" height="${fmt(icon.height)}" viewBox="${icon.viewBox.map(fmt).join(" ")}" fill="none" xmlns="http://www.w3.org/2000/svg">\n${body}\n</svg>\n`;
+
+/** The drawing as a source is kept: cut-outs stay white, so it reads back as it was. */
 export function toSvg(icon: Icon, weight = 400): string {
   const width = fmt(weightToPx(weight));
-  const elements = icon.shapes.map((shape) => {
-    const attrs: string[] = shape.kind === "path"
-      ? [`d="${pathData(shape.subs)}"`]
-      : [`cx="${fmt(shape.cx)}"`, `cy="${fmt(shape.cy)}"`, `r="${fmt(shape.r)}"`];
-    if (shape.fill) attrs.push(`fill="currentColor"`);
-    if (shape.stroke) attrs.push(`stroke="currentColor"`, `stroke-width="${width}"`, `stroke-linecap="round"`, `stroke-linejoin="round"`);
-    for (const [k, v] of Object.entries(shape.extra)) attrs.push(`${k}="${v.replace(/[<>"&]/g, "")}"`);
-    return `<${shape.kind} ${attrs.join(" ")}/>`;
-  });
-  return `<svg width="${fmt(icon.width)}" height="${fmt(icon.height)}" viewBox="${icon.viewBox.map(fmt).join(" ")}" fill="none" xmlns="http://www.w3.org/2000/svg">\n${elements.join("\n")}\n</svg>\n`;
+  return svgOf(icon, icon.shapes.map((s) => element(s, width, s.cut ? "white" : "currentColor")).join("\n"));
+}
+
+/** The drawing as it is shown, in one colour: what is white in the source is a hole, by SVG masks. */
+export function toMaskedSvg(icon: Icon, weight = 400): string {
+  if (!icon.shapes.some((s) => s.cut)) return toSvg(icon, weight);
+  const width = fmt(weightToPx(weight));
+  // several icons on one page share their ids, so an id is made from the drawing
+  let hash = 0x811c9dc5;
+  for (const c of toSvg(icon, weight)) hash = Math.imul(hash ^ c.charCodeAt(0), 0x01000193);
+  const [x, y, w, h] = icon.viewBox.map(fmt);
+  const box = `x="${x}" y="${y}" width="${w}" height="${h}"`;
+  const masks: string[] = [];
+  let body = "";
+  for (const run of layers(icon.shapes)) {
+    if (!run[0].cut) body += run.map((s) => element(s, width, "currentColor")).join("\n");
+    else if (body) {
+      const id = `cut-${(hash >>> 0).toString(36)}-${masks.length}`;
+      masks.push(`<mask id="${id}" maskUnits="userSpaceOnUse" ${box}>\n<rect ${box} fill="white"/>\n${run.map((s) => element(s, width, "black")).join("\n")}\n</mask>`);
+      body = `<g mask="url(#${id})">\n${body}\n</g>`;
+    }
+  }
+  return svgOf(icon, [...masks, body].join("\n"));
 }

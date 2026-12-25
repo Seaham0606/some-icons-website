@@ -4,16 +4,20 @@
 // A corner is where two lines or curves meet at an angle: a bend in one path, or two paths
 // ending on the same point. A shape keeps its own corner when other lines only end on it,
 // as in Figma. Any other meeting of three or more branches is a junction and is never
-// adjustable. A shape's own corner that others end on must be two straight lines.
+// adjustable. A shape's own corner that others end on must be two straight lines. Where separate
+// paths each bend on the same point and nothing else meets there, they are one corner and round
+// together.
 
 import { between, fit, heading, lengthTo, pointAt, type Fit, type Side } from "./fillet.ts";
-import { dist, isDot, samePoint, type Icon, type Pt, type Seg, type Shape, type Subpath } from "./model.ts";
+import { layers, dist, isDot, samePoint, type Icon, type Pt, type Seg, type Shape, type Subpath } from "./model.ts";
 
 export interface Corner extends Pt {
   /** unit directions from the corner along its two lines, sorted by angle */
   arms: [Pt, Pt];
   /** a shape's own corner that other lines end on */
   shared?: true;
+  /** several paths bend here; one radius rounds them all */
+  stacked?: true;
   /** one side or both is a curve */
   curved?: true;
 }
@@ -27,11 +31,18 @@ export interface Points {
 /** A corner to round, with its radius at full roundness. */
 export interface Round extends Pt { radius: number }
 
-/** The radius every corner gets in the "round" step. */
-export const ROUND_RADIUS = 1;
+/**
+ * The radius a corner gets when none is chosen, by the angle between its sides: 0.5 when sharp
+ * (around 45°), 1 around 90°, 1.25 when open (120° and up).
+ */
+export function presetRadius([a, b]: [Pt, Pt]): number {
+  const angle = (Math.acos(Math.max(-1, Math.min(1, a.x * b.x + a.y * b.y))) * 180) / Math.PI;
+  // arms read back from a data file are rounded, so 120° may come out a shade under
+  return angle < 67.5 ? 0.5 : angle < 119.9 ? 1 : 1.25;
+}
 
-/** A corner's radius in the "round" step: the one set by hand, or else 1, never less than its default. */
-export const roundRadius = (radius: number, byHand?: number) => byHand ?? Math.max(radius, ROUND_RADIUS);
+/** A corner's radius in the "round" step: the one set by hand, or else the preset, never less than its default. */
+export const roundRadius = (radius: number, arms: [Pt, Pt], byHand?: number) => byHand ?? Math.max(radius, presetRadius(arms));
 
 export interface Capped extends Pt { radius: number }
 
@@ -87,6 +98,18 @@ const sameExtra = (a: Shape, b: Shape) => JSON.stringify(a.extra) === JSON.strin
 const follows = (count: number, closed: boolean, a: number, b: number) => b === a + 1 || (closed && a === count - 1 && b === 0);
 
 export function findPoints(icon: Icon): Points {
+  // cut-outs are apart from what they cut: a white line meeting an edge there is no junction
+  const out: Points = { corners: [], junctions: [], anchors: [] };
+  for (const shapes of layers(icon.shapes)) {
+    const found = pointsOf({ ...icon, shapes });
+    out.corners.push(...found.corners.filter((c) => !out.corners.some((o) => samePoint(o, c))));
+    out.junctions.push(...found.junctions);
+    out.anchors.push(...found.anchors.filter((p) => !out.anchors.some((o) => samePoint(o, p))));
+  }
+  return out;
+}
+
+function pointsOf(icon: Icon): Points {
   const nodes: { p: Pt; ends: End[] }[] = [];
   const node = (p: Pt) => {
     let n = nodes.find((n) => samePoint(n.p, p));
@@ -102,19 +125,29 @@ export function findPoints(icon: Icon): Points {
     if (Math.abs(dot) > Math.cos((slack * Math.PI) / 180)) return null;
     return [a, b].sort((m, n) => Math.atan2(m.y, m.x) - Math.atan2(n.y, n.x)) as [Pt, Pt];
   };
-  /** The one bend that a single path makes here, if exactly one path bends. */
-  const ownCorner = (ends: End[]) => {
+  /** The places here where one path comes in and carries on. */
+  const bendsAt = (ends: End[]) => {
     const bends: [End, End][] = [];
     for (const a of ends)
       for (const b of ends) {
         const sub = (icon.shapes[a.shape] as PathShape).subs[a.sub];
         if (a.shape === b.shape && a.sub === b.sub && follows(sub.segs.length, sub.closed, a.seg, b.seg)) bends.push([a, b]);
       }
-    return bends.length === 1 && bends[0].every((e) => e.line) ? bends[0] : null;
+    return bends;
+  };
+  /** The arms of one of the bends, when separate paths each bend here and nothing else arrives. */
+  const stackedArms = (p: Pt, bends: [End, End][], ends: End[]) => {
+    if (bends.length < 2 || new Set(bends.flat()).size !== ends.length || bends.length * 2 !== ends.length) return null;
+    if (new Set(bends.map(([a]) => `${a.shape}:${a.sub}`)).size !== bends.length) return null;
+    const all = bends.map((b) => armsAt(p, b));
+    if (all.some((a) => !a)) return null;
+    // the same one however the shapes are ordered, so that saved radii still match
+    const key = (a: [Pt, Pt]) => a.map((u) => Math.atan2(u.y, u.x).toFixed(3)).join();
+    return (all as [Pt, Pt][]).sort((a, b) => key(a).localeCompare(key(b)))[0];
   };
 
   icon.shapes.forEach((shape, s) => {
-    if (shape.kind !== "path" || !shape.stroke) return;
+    if (shape.kind !== "path" || !(shape.stroke || shape.fill)) return;
     shape.subs.forEach((sub, j) => {
       if (isDot(sub)) return;
       let from = sub.start;
@@ -139,11 +172,16 @@ export function findPoints(icon: Icon): Points {
     through += icon.shapes.filter((c) => c.kind === "circle" && c.stroke && Math.abs(dist(p, { x: c.cx, y: c.cy }) - c.r) <= 0.002).length;
     const branches = ends.length + 2 * through;
     if (branches >= 3) {
-      const own = through ? null : ownCorner(ends);
-      const arms = own && armsAt(p, own);
+      const bends = through ? [] : bendsAt(ends);
+      const own = bends.length === 1 && bends[0].every((e) => e.line) ? bends[0] : null;
+      const arms = own ? armsAt(p, own) : stackedArms(p, bends, ends);
       if (!arms) { out.junctions.push(p); continue; }
       out.anchors.push(p);
-      out.corners.push({ x: p.x, y: p.y, arms, shared: true });
+      out.corners.push({
+        x: p.x, y: p.y, arms,
+        ...(own ? { shared: true as const } : { stacked: true as const }),
+        ...(!ends.every((e) => e.line) && !own && { curved: true as const }),
+      });
       continue;
     }
     out.anchors.push(p);
@@ -224,7 +262,8 @@ function chain(shapes: Shape[]): Shape[] {
         const s = list[a >> 1], t = list[b >> 1];
         return a % 2 === 1 && b % 2 === 0 && s.sub === t.sub && t.index === s.index + 1;
       }).map((b) => [a, b]));
-      if (bends.length === 1) join(bends[0][0], bends[0][1]);
+      // one bend is kept, and so are several that account for every end here
+      if (bends.length === 1 || bends.length * 2 === ends.length) for (const [a, b] of bends) join(a, b);
       for (const a of ends)
         for (const b of ends) {
           if (a >= b || partner.has(a) || partner.has(b) || list[a >> 1].seg.type !== "L" || list[b >> 1].seg.type !== "L") continue;
@@ -294,6 +333,21 @@ function curve(at: Pt, d1: Pt, d2: Pt, r: number, smoothing: number): Curve {
     segs.push({ type: "C", c1: move(end, d2, -m), c2: move(end, d2, -(2 / 3) * m), to: end });
   }
   return { at, sides: [back, d2], reach, start, segs };
+}
+
+/** The outline of a box with every corner rounded and smoothed, as path data. */
+export function boxPath(x: number, y: number, w: number, h: number, r: number, smoothing = IOS_SMOOTHING): string {
+  if (r <= 0) return `M${x} ${y}h${w}v${h}h${-w}Z`;
+  const east = { x: 1, y: 0 }, south = { x: 0, y: 1 }, west = { x: -1, y: 0 }, north = { x: 0, y: -1 };
+  const n = (v: number) => Math.round(v * 10000) / 10000;
+  const p = (at: Pt) => `${n(at.x)} ${n(at.y)}`;
+  const corners = [
+    curve({ x: x + w, y }, east, south, r, smoothing), curve({ x: x + w, y: y + h }, south, west, r, smoothing),
+    curve({ x, y: y + h }, west, north, r, smoothing), curve({ x, y }, north, east, r, smoothing),
+  ];
+  return corners.map((c, i) => `${i ? "L" : "M"}${p(c.start)}` + c.segs.map((s) =>
+    s.type === "C" ? `C${p(s.c1)} ${p(s.c2)} ${p(s.to)}` : s.type === "A" ? `A${n(s.r)} ${n(s.r)} 0 0 ${s.sweep} ${p(s.to)}` : `L${p(s.to)}`,
+  ).join("")).join("") + "Z";
 }
 
 /** One corner of a subpath that is to be rounded. */
@@ -553,11 +607,24 @@ export function roundCorners(
   const capped: Capped[] = [], problems: Problem[] = [];
   if (!roundness || !rounds.some((c) => c.radius > 0)) return { icon, capped, problems, points: [] };
 
+  const shapes: Shape[] = [], points: Pt[] = [];
+  for (const run of layers(icon.shapes)) {
+    const out = roundLayer(run, rounds, roundness, smoothing, capped, problems);
+    shapes.push(...out.shapes);
+    points.push(...out.points);
+  }
+  return { icon: { ...icon, shapes }, capped, problems, points };
+}
+
+/** One run of shapes: its lines are re-seated among themselves only. */
+function roundLayer(
+  shapes: Shape[], rounds: Round[], roundness: number, smoothing: number, capped: Capped[], problems: Problem[],
+): { shapes: Shape[]; points: Pt[] } {
   const curves: Curve[] = [];
   const bends: Bend[] = [];
-  const before = chain(icon.shapes);
+  const before = chain(shapes);
   const after = before.map((s): Shape =>
-    s.kind === "path" && s.stroke ? { ...s, subs: s.subs.map((sub) => roundSub(sub, rounds, roundness, smoothing, capped, curves, bends)) } : s);
+    s.kind === "path" && (s.stroke || s.fill) ? { ...s, subs: s.subs.map((sub) => roundSub(sub, rounds, roundness, smoothing, capped, curves, bends)) } : s);
   // copies, because re-seating edits them
   const editable = after.map((s): Shape => (s.kind === "path" ? { ...s, subs: s.subs.map((u) => ({ ...u, segs: u.segs.slice() })) } : s));
   // where the curves begin, change and end, plus the line ends moved onto them
@@ -565,5 +632,5 @@ export function roundCorners(
   reseat(before, editable, curves, problems, points);
   stranded(before, bends, problems);
   points.push(...bends.flatMap((b) => b.points));
-  return { icon: { ...icon, shapes: editable }, capped, problems, points };
+  return { shapes: editable, points };
 }

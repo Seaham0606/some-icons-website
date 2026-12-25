@@ -46,12 +46,15 @@ export function IconPreview({ icon, style, className, tintColor }: IconPreviewPr
     )
   }
 
-  // Normalize SVG for mask usage (ensure it works as a mask)
-  const normalizedSvg = svg
-    // "none" stays: painting it would fill in the shapes of a stroked (variable) icon
-    .replace(/fill="(?!none")[^"]*"/gi, 'fill="white"')
-    .replace(/stroke="(?!none")[^"]*"/gi, 'stroke="white"')
-    .replace(/currentColor/gi, 'white')
+  // Normalize SVG for mask usage (ensure it works as a mask). A drawing with cut-outs has its own
+  // SVG mask, whose black and white must stay as they are.
+  const painted = svg.includes('<mask ')
+    ? svg
+    : svg
+        // "none" stays: painting it would fill in the shapes of a stroked (variable) icon
+        .replace(/fill="(?!none")[^"]*"/gi, 'fill="white"')
+        .replace(/stroke="(?!none")[^"]*"/gi, 'stroke="white"')
+  const normalizedSvg = painted.replace(/currentColor/gi, 'white')
 
   const encoded = encodeURIComponent(normalizedSvg)
     .replace(/'/g, '%27')

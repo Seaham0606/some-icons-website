@@ -2,12 +2,12 @@ import { useDeferredValue, useMemo } from 'react'
 import { useSvgFetch } from '@/hooks/useSvgFetch'
 import { renderVariableIcon } from '@/lib/variable-icon'
 import { useVariableStore } from '@/stores/variableStore'
-import type { Icon, IconStyle } from '@/types/icon'
+import { cornerDataPath, isVariableStyle, type Icon, type IconStyle } from '@/types/icon'
 
 /** `fetchIconSvg` for rendering: follows the variable settings as they change. */
 export function useIconSvg(icon: Icon, style: IconStyle) {
-  const isVariable = style === 'variable'
-  const dataPath = isVariable ? icon.files.round : undefined
+  const isVariable = isVariableStyle(style)
+  const dataPath = cornerDataPath(icon, style)
   const file = useSvgFetch(icon.files[style])
   const data = useSvgFetch(dataPath)
   // settings only matter to variable icons, so others don't re-render with the sliders
