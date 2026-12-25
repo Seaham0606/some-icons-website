@@ -6,7 +6,7 @@ import { parseSvg } from './icon-core/parse'
 import { toMaskedSvg } from './icon-core/write'
 
 export interface VariableSettings {
-  /** 0 = no radius, 100 = the icon's default radii, 200 = every corner rounded. */
+  /** 0 = the icon's crisp radii, 100 = its default ones, 200 = its round ones. */
   roundness: number
   /** Corner smoothing (squircle), 0 to 100. */
   smoothing: number
@@ -14,8 +14,11 @@ export interface VariableSettings {
   stroke: number
 }
 
-/** The corners in `name.data.json`. */
-type SavedCorner = Corner & { radius: number; round?: number }
+/**
+ * The corners in `name.data.json`, with the final radius of each step as set in the Icon Tool.
+ * Files saved before the tool wrote all three lack `crisp`, and `round` unless set by hand.
+ */
+type SavedCorner = Corner & { crisp?: number; radius: number; round?: number }
 
 export function renderVariableIcon(
   svg: string,
@@ -32,17 +35,19 @@ export function renderVariableIcon(
   const t = heavyAt(weight)
   const drawn = parseSvg(data?.svg ?? svg)
   const icon = moveIcon(drawn, moves, t)
-  // without a data file there is no default rounding, only the round step
+  // without a data file there is no crisp or default rounding, only the round step
   const corners: SavedCorner[] =
     data?.corners ?? findPoints(drawn).corners.map((c) => ({ ...c, radius: 0 }))
   const at = roundness / 100
-  const rounds = corners.map((c) => ({
-    ...movedPoint(c, moves, t),
-    radius:
-      at <= 1
-        ? c.radius * at
-        : c.radius + (roundRadius(c.radius, c.round) - c.radius) * (at - 1),
-  }))
+  const rounds = corners.map((c) => {
+    const crisp = c.crisp ?? 0
+    const round = c.round ?? roundRadius(c.radius, c.arms)
+    return {
+      ...movedPoint(c, moves, t),
+      radius:
+        at <= 1 ? crisp + (c.radius - crisp) * at : c.radius + (round - c.radius) * (at - 1),
+    }
+  })
   const rounded = roundCorners(icon, rounds, { smoothing: smoothing / 100 })
   // what is white in a filled drawing comes out as a hole
   return toMaskedSvg(rounded.icon, weight)
