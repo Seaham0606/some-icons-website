@@ -1594,7 +1594,9 @@ button.ds-inputSection__labelRow.ds-inputSection__labelRow--toggle {
   transition: padding-bottom var(--ds-motion-base) var(--ds-motion-ease);
 }
 
-.ds-featureSwitch--expanded {
+/* nor between two switches, which are then as far apart as the first is from what is above */
+.ds-featureSwitch--expanded,
+.ds-featureSwitch:has(+ .ds-featureSwitch) {
   padding-bottom: 0;
 }
 
