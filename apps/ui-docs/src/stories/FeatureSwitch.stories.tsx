@@ -6,7 +6,7 @@ const meta: Meta<typeof FeatureSwitch> = {
   component: FeatureSwitch,
   tags: ["autodocs"],
   args: {
-    label: "Variable width",
+    label: "Variable axes",
     tone: "discovery",
     badge: <Chip variant="accent">Beta</Chip>,
     checked: false,

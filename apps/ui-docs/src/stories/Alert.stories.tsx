@@ -7,7 +7,7 @@ const meta: Meta<typeof Alert> = {
   tags: ["autodocs"],
   args: {
     variant: "neutral",
-    children: "Variable width icons are only available as SVG files.",
+    children: "Variable axes icons are only available as SVG files.",
   },
 }
 
