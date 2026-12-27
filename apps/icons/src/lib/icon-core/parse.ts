@@ -144,6 +144,11 @@ export function parsePath(d: string): Subpath[] {
     lastCubic = cubic;
     lastQuad = quad;
   }
+  // a straight piece of no length draws nothing and hides a corner; alone, it is a dot
+  for (const s of subs) {
+    const kept = s.segs.filter((g, i) => !(g.type === "L" && dist(i ? s.segs[i - 1].to : s.start, g.to) < 1e-6));
+    if (kept.length) s.segs = kept;
+  }
   return subs;
 }
 
@@ -198,12 +203,12 @@ const attrs = (raw: string): Attrs => {
   return out;
 };
 
-const INHERITED = ["fill", "stroke", "stroke-width", "fill-rule", "fill-opacity", "stroke-opacity", "stroke-dasharray"];
+const INHERITED = ["fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin", "fill-rule", "fill-opacity", "stroke-opacity", "stroke-dasharray"];
 const KEPT = ["fill-rule", "clip-rule", "opacity", "fill-opacity", "stroke-opacity", "stroke-dasharray"];
 const DRAWABLE = ["path", "rect", "circle", "ellipse", "line", "polyline", "polygon"];
 const HIDDEN = ["defs", "clipPath", "mask", "title", "desc", "metadata", "style"];
 
-const white = (v: string | undefined) => ["white", "#fff", "#ffffff"].includes(v?.trim().toLowerCase() ?? "");
+export const white = (v: string | undefined) => ["white", "#fff", "#ffffff"].includes(v?.trim().toLowerCase() ?? "");
 
 /** A shape painted white cuts out. One with a black fill and a white stroke is drawn, then cut. */
 function split(shape: Shape, a: Attrs): Shape[] {
@@ -255,6 +260,9 @@ export function parseSvg(text: string): Icon {
     if (opacity < 1) paint.extra.opacity = String(opacity);
     if (!paint.fill) { delete paint.extra["fill-rule"]; delete paint.extra["clip-rule"]; }
     if (!paint.fill && !paint.stroke) continue;
+    const cap = a["stroke-linecap"], join = a["stroke-linejoin"];
+    if (paint.stroke && (cap === "round" || cap === "square")) paint.cap = cap;
+    if (paint.stroke && (join === "round" || join === "bevel")) paint.join = join;
     if (paint.stroke && Number(a["stroke-width"] ?? 1) !== 1)
       warnings.add(`A stroke is ${a["stroke-width"]} wide. Export replaces it with the chosen width.`);
     if ([a.fill, a.stroke].some((v) => v?.startsWith("url("))) throw new Error("Gradients and patterns are not supported.");

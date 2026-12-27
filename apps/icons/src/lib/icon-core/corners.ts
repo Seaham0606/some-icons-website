@@ -1,5 +1,5 @@
 // Copied from some-tools/icon-tool/core/corners.ts by scripts/sync-icon-core.sh. Do not edit.
-// Finds the corners that can take a radius and rounds them. Expects a normalized icon.
+// Finds the corners that can take a radius and rounds them. Expects an icon as parsed.
 //
 // A corner is where two lines or curves meet at an angle: a bend in one path, or two paths
 // ending on the same point. A shape keeps its own corner when other lines only end on it,

@@ -1,7 +1,7 @@
 // Copied from some-tools/icon-tool/core/heavy.ts by scripts/sync-icon-core.sh. Do not edit.
 // Anchor positions for heavy strokes. An icon can move some of its points at weight 600 so that
 // lines which crowd there get room. Between 400 and 600 each point travels in proportion, and at
-// 400 and below the drawing is as drawn. Expects a normalized icon that is not rounded yet.
+// 400 and below the drawing is as drawn. Expects an icon that is not rounded yet.
 
 import { samePoint, type Icon, type Pt } from "./model.ts";
 
