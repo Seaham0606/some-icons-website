@@ -14,6 +14,10 @@ export interface Subpath { start: Pt; segs: Seg[]; closed: boolean }
 export interface Paint {
   fill: boolean;
   stroke: boolean;
+  /** the stroke's ends and joins as drawn in Figma, where not SVG's own (flat and miter).
+   * Only a sharp drawing shows them: any rounding makes both round. */
+  cap?: "round" | "square";
+  join?: "round" | "bevel";
   /** painted white in Figma: it takes away from what is under it */
   cut?: boolean;
   /** attributes carried through untouched, e.g. opacity or fill-rule */

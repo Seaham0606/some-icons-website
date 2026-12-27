@@ -1,7 +1,7 @@
 // Copied from some-tools/icon-tool/core/write.ts by scripts/sync-icon-core.sh. Do not edit.
 // Writes the finished SVG: currentColor only and one stroke width. Rounded drawings have round caps
-// and joins. A sharp one (0% roundness, which is also how a source is drawn) has SVG's own flat ends
-// and miter joins.
+// and joins. A sharp one (0% roundness, which is also how a source is drawn) keeps each shape's ends
+// and joins as drawn in Figma.
 
 import { dist, fmt, isDot, layers, samePoint, type Icon, type Pt, type Shape, type Subpath } from "./model.ts";
 
@@ -35,6 +35,14 @@ export function pathData(subs: Subpath[]): string {
   }).join("");
 }
 
+/** The caps and joins a shape is drawn with; undefined is SVG's own, flat and miter. */
+export function strokeEnds(shape: Shape, sharp: boolean): { cap?: "round" | "square"; join?: "round" | "bevel" } {
+  if (!sharp) return { cap: "round", join: "round" };
+  // a dot is nothing but its caps
+  const dot = shape.kind === "path" && shape.subs.some(isDot);
+  return { cap: shape.cap ?? (dot ? "round" : undefined), join: shape.join };
+}
+
 function element(shape: Shape, width: string, color: string, sharp: boolean) {
   const attrs: string[] = shape.kind === "path"
     ? [`d="${pathData(shape.subs)}"`]
@@ -42,9 +50,9 @@ function element(shape: Shape, width: string, color: string, sharp: boolean) {
   if (shape.fill) attrs.push(`fill="${color}"`);
   if (shape.stroke) {
     attrs.push(`stroke="${color}"`, `stroke-width="${width}"`);
-    // a dot is nothing but its round caps
-    if (!sharp || (shape.kind === "path" && shape.subs.some(isDot))) attrs.push(`stroke-linecap="round"`);
-    if (!sharp) attrs.push(`stroke-linejoin="round"`);
+    const { cap, join } = strokeEnds(shape, sharp);
+    if (cap) attrs.push(`stroke-linecap="${cap}"`);
+    if (join) attrs.push(`stroke-linejoin="${join}"`);
   }
   for (const [k, v] of Object.entries(shape.extra)) attrs.push(`${k}="${v.replace(/[<>"&]/g, "")}"`);
   return `<${shape.kind} ${attrs.join(" ")}/>`;

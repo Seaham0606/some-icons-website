@@ -6,7 +6,7 @@ import { parseSvg } from './icon-core/parse'
 import { toMaskedSvg } from './icon-core/write'
 
 export interface VariableSettings {
-  /** 0 = sharp (no rounding, flat ends, miter joins), 100 = the icon's default radii, 200 = its round ones. */
+  /** 0 = sharp (no rounding, ends and joins as drawn), 100 = the icon's default radii, 200 = its round ones. */
   roundness: number
   /** Corner smoothing (squircle), 0 to 100. */
   smoothing: number
@@ -26,7 +26,7 @@ export function renderVariableIcon(
   { roundness, smoothing, stroke }: VariableSettings,
 ): string {
   const data = dataJson
-    ? (JSON.parse(dataJson) as { svg: string; corners: SavedCorner[]; heavy?: Move[] })
+    ? (JSON.parse(dataJson) as { version: number; svg: string; corners: SavedCorner[]; heavy?: Move[] })
     : undefined
   // write.ts takes a font-like weight: 400 is 1px and each step of 1 is 0.0025px
   const weight = 400 + (stroke - 100) * 4
@@ -34,6 +34,12 @@ export function renderVariableIcon(
   const moves = data?.heavy ?? []
   const t = heavyAt(weight)
   const drawn = parseSvg(data?.svg ?? svg)
+  // data saved before version 9 drew every stroke round, whatever Figma had
+  if (data && data.version < 9)
+    for (const shape of drawn.shapes) {
+      delete shape.cap
+      delete shape.join
+    }
   const icon = moveIcon(drawn, moves, t)
   // without a data file there is no default rounding, only the round step
   const corners: SavedCorner[] =
@@ -48,6 +54,6 @@ export function renderVariableIcon(
   })
   const rounded = roundCorners(icon, rounds, { smoothing: smoothing / 100 })
   // what is white in a filled drawing comes out as a hole
-  // only 0% has flat ends and miter joins; any rounding at all has round ones
+  // only 0% keeps the drawn ends and joins; any rounding at all makes them round
   return toMaskedSvg(rounded.icon, weight, roundness === 0)
 }
