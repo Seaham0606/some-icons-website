@@ -58,7 +58,7 @@ interface VariableControlsProps {
 
 /**
  * Variable and Color are switches rather than styles of their own in the picker: Multicolor
- * under Fill, and Variable width under Line and Fill, where turning it on shows the
+ * under Fill, and Variable axes under Line and Fill, where turning it on shows the
  * settings.
  */
 export function VariableControls({ iconStyle, onIconStyleChange }: VariableControlsProps) {
@@ -70,7 +70,7 @@ export function VariableControls({ iconStyle, onIconStyleChange }: VariableContr
 
   const variableSwitch = (on: IconStyle, off: IconStyle) => (
     <FeatureSwitch
-      label="Variable width"
+      label="Variable axes"
       tone="discovery"
       badge={<Chip variant="accent">Beta</Chip>}
       checked={iconStyle === on}

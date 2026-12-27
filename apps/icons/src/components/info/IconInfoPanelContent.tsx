@@ -533,7 +533,7 @@ export function IconInfoPanelContent({ icon }: IconInfoPanelContentProps) {
                 {reactUnavailable && (
                   <div ref={alertRef}>
                     <Alert>
-                      {isVariable ? 'Variable width' : 'Multicolor'} icons are only available as SVG files.
+                      {isVariable ? 'Variable axes' : 'Multicolor'} icons are only available as SVG files.
                     </Alert>
                   </div>
                 )}
