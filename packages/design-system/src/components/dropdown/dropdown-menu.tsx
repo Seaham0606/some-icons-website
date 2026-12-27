@@ -13,16 +13,40 @@
 
 import * as React from "react"
 import { cn } from "../../utils"
+import { useSlidingThumb } from "../use-sliding-thumb"
 
-export interface DropdownMenuProps extends React.HTMLAttributes<HTMLDivElement> {}
+export interface DropdownMenuProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** A block behind the selected `DropdownOption` that slides to the next one. */
+  slidingSelection?: boolean
+}
 
-export function DropdownMenu({ className, ...rest }: DropdownMenuProps) {
+export function DropdownMenu({
+  className,
+  slidingSelection = false,
+  children,
+  ...rest
+}: DropdownMenuProps) {
   return (
     <div
       className={cn("ds-dropdownMenu", className)}
       data-component="dropdown-menu"
       {...rest}
-    />
+    >
+      {slidingSelection ? <SlidingTrack>{children}</SlidingTrack> : children}
+    </div>
+  )
+}
+
+function SlidingTrack({ children }: { children: React.ReactNode }) {
+  const root = React.useRef<HTMLDivElement>(null)
+  const thumb = React.useRef<HTMLSpanElement>(null)
+  useSlidingThumb(root, thumb, '[data-dropdown-option-selected="true"]')
+
+  return (
+    <div ref={root} className="ds-dropdownMenu__track">
+      <span ref={thumb} className="ds-dropdownMenu__thumb" aria-hidden />
+      {children}
+    </div>
   )
 }
 

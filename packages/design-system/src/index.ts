@@ -4,8 +4,15 @@ export { initDesignSystemScrollbarVisibility } from "./scrollbar-visibility"
 
 /* Components */
 export { Sidebar } from "./components/sidebar"
-export { Chip } from "./components/chip"
-export type { ChipProps, ChipVariant } from "./components/chip"
+export { InfoPanel } from "./components/info-panel"
+export type { InfoPanelProps } from "./components/info-panel"
+export { Chip, ChipButton } from "./components/chip"
+export type {
+  ChipButtonProps,
+  ChipLabelSize,
+  ChipProps,
+  ChipVariant,
+} from "./components/chip"
 export { InputSection, InputSectionSlotPlaceholder } from "./components/input-section"
 export type { InputSectionProps } from "./components/input-section"
 export { InputField } from "./components/input-field"
@@ -27,6 +34,8 @@ export type {
   ButtonStateIcon,
   ButtonVariant,
 } from "./components/button"
+export { ButtonGroup } from "./components/button-group"
+export type { ButtonGroupProps } from "./components/button-group"
 export {
   Dropdown,
   DropdownLeadingSlotPlaceholder,
@@ -48,8 +57,18 @@ export type {
   SegmentedControlOption,
   SegmentedControlProps,
 } from "./components/segmented-control"
+export { Slider } from "./components/slider"
+export type { SliderProps } from "./components/slider"
 export { Checkbox } from "./components/checkbox"
 export type { CheckboxProps } from "./components/checkbox"
+export { Switch } from "./components/switch"
+export type { SwitchProps } from "./components/switch"
+export { Scroller } from "./components/scroller"
+export type { ScrollerProps } from "./components/scroller"
+export { Alert } from "./components/alert"
+export type { AlertProps, AlertVariant } from "./components/alert"
+export { FeatureSwitch } from "./components/feature-switch"
+export type { FeatureSwitchProps, FeatureSwitchTone } from "./components/feature-switch"
 export { SomeIcon } from "./components/some-icon"
 export type {
   SomeIconIconSize,
@@ -71,7 +90,6 @@ export {
 export type {
   BulkActionBarProps,
   BulkActionBarCopyFormat,
-  BulkActionBarDownloadFormat,
   BulkActionBarSettingsPanelProps,
 } from "./components/bulk-action-bar"
 export { SiteHeader } from "./components/site-header"

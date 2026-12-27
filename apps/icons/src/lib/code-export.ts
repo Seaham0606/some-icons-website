@@ -3,7 +3,7 @@ import type { IconStyle } from '@/types/icon'
 /** Extend when adding Vue, plain HTML, React Native, Svelte, etc. */
 export type CodeFrameworkId = 'react'
 
-const REACT_PACKAGE = '@someicons/icons-react'
+export const REACT_PACKAGE = '@someicons/icons-react'
 
 const COPY_CTA_BY_FRAMEWORK: Record<CodeFrameworkId, string> = {
   react: 'Copy React code',
@@ -39,11 +39,20 @@ function kebabCaseToPascalCase(kebab: string): string {
 
 /**
  * Public name for a React icon component in `@someicons/icons-react`:
- * PascalCase from the icon `id`, with `Filled` appended for filled variants.
+ * PascalCase from the icon `id`, with `Fill` appended for Fill variants.
  */
 export function iconIdToReactExportName(iconId: string, style: IconStyle): string {
   const pascal = kebabCaseToPascalCase(iconId)
-  return style === 'filled' ? `${pascal}Filled` : pascal
+  return style === 'fill' ? `${pascal}Fill` : pascal
+}
+
+/**
+ * Selection order used by code snippets, stack preview, and exports (Set insertion order).
+ */
+export function orderedSelectionIconIds(
+  selectedIds: ReadonlySet<string>,
+): string[] {
+  return [...selectedIds]
 }
 
 /** Unique strings, first occurrence wins (stable import specifiers). */

@@ -143,6 +143,12 @@
     --radius-3xl: 24px;
     --radius-full: 9999px;
 
+    /* Motion scale (CSS transitions). GSAP counterparts live in the app's `lib/motion.ts`. */
+    --ds-motion-fast: 150ms;
+    --ds-motion-base: 250ms;
+    --ds-motion-slow: 400ms;
+    --ds-motion-ease: ease-in-out;
+
     /* Global scrollbar (used by `scrollbar.css` + `initDesignSystemScrollbarVisibility`) */
     --ds-scrollbar-opacity-duration: 420ms;
     --ds-scrollbar-color-duration: 220ms;
@@ -152,6 +158,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
+    --ds-motion-fast: 1ms;
+    --ds-motion-base: 1ms;
+    --ds-motion-slow: 1ms;
     --ds-scrollbar-opacity-duration: 1ms;
     --ds-scrollbar-color-duration: 1ms;
     --ds-scrollbar-hide-delay: 1ms;
@@ -173,11 +182,16 @@
   --color-red-100: rgb(255, 184, 184);
   --color-red-50: rgb(255, 207, 207);
   --color-red-25: rgb(255, 219, 219);
+  --color-red-10: rgb(255, 237, 237);
 
   /* Red alpha variants (base: red-400 #FF7575) */
-  --color-red-alpha-25: rgba(255, 117, 117, 0.1);
-  --color-red-alpha-50: rgba(255, 117, 117, 0.2);
-  --color-red-alpha-75: rgba(255, 117, 117, 0.3);
+  --color-red-alpha-300: rgba(255, 117, 117, 0.84);
+  --color-red-alpha-200: rgba(255, 117, 117, 0.67);
+  --color-red-alpha-100: rgba(255, 117, 117, 0.51);
+  --color-red-alpha-50: rgba(255, 117, 117, 0.35);
+  --color-red-alpha-25: rgba(255, 117, 117, 0.26);
+  --color-red-alpha-10: rgba(255, 117, 117, 0.13);
+
 
   /* Orange */
   --color-orange-900: rgb(71, 24, 6);
@@ -191,6 +205,15 @@
   --color-orange-100: rgb(255, 199, 179);
   --color-orange-50: rgb(255, 218, 204);
   --color-orange-25: rgb(255, 227, 217);
+  --color-orange-10: rgb(255, 241, 236);
+
+  /* Orange alpha variants (base: orange-400 #FF8F66) */
+  --color-orange-alpha-300: rgba(255, 143, 102, 0.84);
+  --color-orange-alpha-200: rgba(255, 143, 102, 0.67);
+  --color-orange-alpha-100: rgba(255, 143, 102, 0.5);
+  --color-orange-alpha-50: rgba(255, 143, 102, 0.33);
+  --color-orange-alpha-25: rgba(255, 143, 102, 0.25);
+  --color-orange-alpha-10: rgba(255, 143, 102, 0.13);
 
   /* Yellow */
   --color-yellow-900: rgb(62, 45, 4);
@@ -204,11 +227,16 @@
   --color-yellow-100: rgb(255, 229, 168);
   --color-yellow-50: rgb(255, 238, 199);
   --color-yellow-25: rgb(255, 243, 214);
+  --color-yellow-10: rgb(255, 249, 235);
 
-  /* Yellow alpha variants (base: yellow-300 #FFD36B) */
-  --color-yellow-alpha-25: rgba(255, 211, 107, 0.1);
-  --color-yellow-alpha-50: rgba(255, 211, 107, 0.2);
-  --color-yellow-alpha-75: rgba(255, 211, 107, 0.3);
+  /* Yellow alpha variants (base: yellow-400 #FFC94D) */
+  --color-yellow-alpha-300: rgba(255, 201, 77, 0.84);
+  --color-yellow-alpha-200: rgba(255, 201, 77, 0.67);
+  --color-yellow-alpha-100: rgba(255, 201, 77, 0.5);
+  --color-yellow-alpha-50: rgba(255, 201, 77, 0.31);
+  --color-yellow-alpha-25: rgba(255, 201, 77, 0.24);
+  --color-yellow-alpha-10: rgba(255, 201, 77, 0.13);
+
 
   /* Green */
   --color-green-900: rgb(35, 59, 12);
@@ -222,11 +250,16 @@
   --color-green-100: rgb(208, 245, 174);
   --color-green-50: rgb(225, 250, 202);
   --color-green-25: rgb(233, 252, 215);
+  --color-green-10: rgb(244, 254, 235);
 
-  /* Green alpha variants (base: green-300 #AFEA77) */
-  --color-green-alpha-25: rgba(175, 234, 119, 0.1);
-  --color-green-alpha-50: rgba(175, 234, 119, 0.2);
-  --color-green-alpha-75: rgba(175, 234, 119, 0.3);
+  /* Green alpha variants (base: green-400 #9EE55C) */
+  --color-green-alpha-300: rgba(158, 229, 92, 0.81);
+  --color-green-alpha-200: rgba(158, 229, 92, 0.65);
+  --color-green-alpha-100: rgba(158, 229, 92, 0.45);
+  --color-green-alpha-50: rgba(158, 229, 92, 0.28);
+  --color-green-alpha-25: rgba(158, 229, 92, 0.21);
+  --color-green-alpha-10: rgba(158, 229, 92, 0.1);
+
 
   /* Pine */
   --color-pine-900: rgb(15, 59, 46);
@@ -240,6 +273,15 @@
   --color-pine-100: rgb(177, 243, 223);
   --color-pine-50: rgb(204, 249, 235);
   --color-pine-25: rgb(217, 252, 241);
+  --color-pine-10: rgb(236, 253, 248);
+
+  /* Pine alpha variants (base: pine-400 #65E0BB) */
+  --color-pine-alpha-300: rgba(101, 224, 187, 0.83);
+  --color-pine-alpha-200: rgba(101, 224, 187, 0.65);
+  --color-pine-alpha-100: rgba(101, 224, 187, 0.49);
+  --color-pine-alpha-50: rgba(101, 224, 187, 0.3);
+  --color-pine-alpha-25: rgba(101, 224, 187, 0.23);
+  --color-pine-alpha-10: rgba(101, 224, 187, 0.11);
 
   /* Teal */
   --color-teal-900: rgb(9, 55, 59);
@@ -253,6 +295,15 @@
   --color-teal-100: rgb(178, 245, 251);
   --color-teal-50: rgb(205, 249, 253);
   --color-teal-25: rgb(216, 251, 254);
+  --color-teal-10: rgb(235, 253, 255);
+
+  /* Teal alpha variants (base: teal-400 #67EAF5) */
+  --color-teal-alpha-300: rgba(103, 234, 245, 0.84);
+  --color-teal-alpha-200: rgba(103, 234, 245, 0.67);
+  --color-teal-alpha-100: rgba(103, 234, 245, 0.51);
+  --color-teal-alpha-50: rgba(103, 234, 245, 0.31);
+  --color-teal-alpha-25: rgba(103, 234, 245, 0.26);
+  --color-teal-alpha-10: rgba(103, 234, 245, 0.13);
 
   /* Blue (primary) */
   --color-blue-900: rgb(5, 44, 81);
@@ -266,11 +317,16 @@
   --color-blue-100: rgb(179, 218, 255);
   --color-blue-50: rgb(204, 231, 255);
   --color-blue-25: rgb(217, 237, 255);
+  --color-blue-10: rgb(236, 246, 255);
 
   /* Blue alpha variants (base: blue-400 #66B6FF) */
-  --color-blue-alpha-25: rgba(102, 182, 255, 0.1);
-  --color-blue-alpha-50: rgba(102, 182, 255, 0.2);
-  --color-blue-alpha-75: rgba(102, 182, 255, 0.3);
+  --color-blue-alpha-300: rgba(102, 182, 255, 0.84);
+  --color-blue-alpha-200: rgba(102, 182, 255, 0.67);
+  --color-blue-alpha-100: rgba(102, 182, 255, 0.51);
+  --color-blue-alpha-50: rgba(102, 182, 255, 0.33);
+  --color-blue-alpha-25: rgba(102, 182, 255, 0.24);
+  --color-blue-alpha-10: rgba(102, 182, 255, 0.13);
+
 
   /* Purple */
   --color-purple-900: rgb(44, 9, 92);
@@ -284,6 +340,15 @@
   --color-purple-100: rgb(217, 190, 253);
   --color-purple-50: rgb(229, 211, 254);
   --color-purple-25: rgb(234, 219, 255);
+  --color-purple-10: rgb(245, 237, 255);
+
+  /* Purple alpha variants (base: purple-400 #B785FB) */
+  --color-purple-alpha-300: rgba(183, 133, 251, 0.84);
+  --color-purple-alpha-200: rgba(183, 133, 251, 0.67);
+  --color-purple-alpha-100: rgba(183, 133, 251, 0.53);
+  --color-purple-alpha-50: rgba(183, 133, 251, 0.35);
+  --color-purple-alpha-25: rgba(183, 133, 251, 0.29);
+  --color-purple-alpha-10: rgba(183, 133, 251, 0.14);
 
   /* Pink */
   --color-pink-900: rgb(76, 9, 65);
@@ -297,6 +362,37 @@
   --color-pink-100: rgb(255, 194, 245);
   --color-pink-50: rgb(255, 212, 248);
   --color-pink-25: rgb(255, 222, 250);
+  --color-pink-10: rgb(255, 238, 252);
+
+  /* Pink alpha variants (base: pink-400 #FF8FEC) */
+  --color-pink-alpha-300: rgba(255, 143, 236, 0.84);
+  --color-pink-alpha-200: rgba(255, 143, 236, 0.67);
+  --color-pink-alpha-100: rgba(255, 143, 236, 0.54);
+  --color-pink-alpha-50: rgba(255, 143, 236, 0.38);
+  --color-pink-alpha-25: rgba(255, 143, 236, 0.29);
+  --color-pink-alpha-10: rgba(255, 143, 236, 0.15);
+
+  /* Brown */
+  --color-brown-900: rgb(57, 37, 28);
+  --color-brown-800: rgb(83, 53, 38);
+  --color-brown-700: rgb(113, 73, 47);
+  --color-brown-600: rgb(144, 97, 60);
+  --color-brown-500: rgb(173, 127, 82);
+  --color-brown-400: rgb(196, 157, 114);
+  --color-brown-300: rgb(205, 171, 133);
+  --color-brown-200: rgb(217, 189, 152);
+  --color-brown-100: rgb(224, 204, 175);
+  --color-brown-50: rgb(236, 222, 201);
+  --color-brown-25: rgb(244, 235, 223);
+  --color-brown-10: rgb(249, 245, 239);
+
+  /* Brown alpha variants (base: brown-400 #C49D72) */
+  --color-brown-alpha-300: rgba(196, 157, 114, 0.85);
+  --color-brown-alpha-200: rgba(196, 157, 114, 0.66);
+  --color-brown-alpha-100: rgba(196, 157, 114, 0.51);
+  --color-brown-alpha-50: rgba(196, 157, 114, 0.34);
+  --color-brown-alpha-25: rgba(196, 157, 114, 0.21);
+  --color-brown-alpha-10: rgba(196, 157, 114, 0.1);
 
   /* Grayscale*/
   --color-black: #000000;
@@ -342,6 +438,7 @@
   --color-black-alpha-25: rgba(0, 0, 0, 0.06);
   --color-black-alpha-15: rgba(0, 0, 0, 0.04);
   --color-black-alpha-10: rgba(0, 0, 0, 0.02);
+  --color-black-alpha-5: rgba(0, 0, 0, 0.01);
   --color-black-alpha-0: rgba(0, 0, 0, 0);
 
   /* White alpha colors */
@@ -365,6 +462,7 @@
   --color-white-alpha-25: rgba(255, 255, 255, 0.06);
   --color-white-alpha-15: rgba(255, 255, 255, 0.04);
   --color-white-alpha-10: rgba(255, 255, 255, 0.02);
+  --color-white-alpha-5: rgba(255, 255, 255, 0.01);
   --color-white-alpha-0: rgba(255, 255, 255, 0);
 }
 

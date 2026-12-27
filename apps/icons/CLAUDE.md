@@ -23,7 +23,7 @@ npm run preview  # Preview production build locally
 
 ### State Management
 Uses Zustand stores in `src/stores/`:
-- `filterStore` - Search query, category, and style (outline/filled) filters
+- `filterStore` - Search query, category, and style (line, fill and the variable and color styles) filters
 - `selectionStore` - Tracks selected icons for batch export
 - `colorStore` - User-selected icon color customization
 - `exportStore` - Export settings (size, format)

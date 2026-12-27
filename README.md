@@ -5,7 +5,7 @@ Official website for browsing, customizing, and downloading [Some Icons](https:/
 ## Features
 
 - **Search & Filter** - Quickly find icons by name or category
-- **Style Toggle** - Switch between outline and filled icon styles
+- **Style Toggle** - Switch between the Line and Fill icon styles
 - **Color Customization** - Apply custom colors to icons or use default colors
 - **Batch Export** - Select multiple icons and export them as a ZIP file
 - **Size Control** - Choose preset sizes (16, 20, 24, 32) or enter custom dimensions
@@ -17,7 +17,7 @@ Official website for browsing, customizing, and downloading [Some Icons](https:/
 
 1. Use the search bar to find icons by name
 2. Filter by category using the dropdown menu
-3. Toggle between **Outline** and **Filled** styles using the segmented control
+3. Toggle between **Line** and **Fill** styles using the segmented control
 
 ### Customizing Icons
 

@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "title": "Line and Fill",
+      "version": "3.1.0",
+      "date": "2026-12-25",
+      "content": "<h2>Website v3.1.0</h2>\n<ul>\n  <li>The icon styles have new names: <strong>Line</strong> (was Outline) and <strong>Fill</strong> (was Filled), with</li>\n  <li><strong>Variable/Line</strong>, <strong>Variable/Fill</strong> and <strong>Color</strong>. No drawing changed.</li>\n</ul>\n<h3>Breaking changes</h3>\n<ul>\n  <li>CDN paths and <code>index.json</code> keys use the new names. The old ones no longer work.</li>\n  <li><code>@someicons/icons-react</code> 0.3.0: <code>…Filled</code> components are now <code>…Fill</code>.</li>\n  <li><code>@someicons/design-system</code> 0.2.0: <code>iconStyle</code> is <code>\"line\"</code> or <code>\"fill\"</code>.</li>\n</ul>",
+      "anchorId": "3-1-0-line-and-fill"
+    },
+    {
+      "title": "Variable Width and Multicolor Icons (Beta)",
+      "version": "1.3.0",
+      "date": "2026-12-23",
+      "content": "<h2>Beta features</h2>\n<ul>\n  <li>Both features are new and still in beta, so they may change.</li>\n</ul>\n<ul>\n  <li>Added support for variable width icons: switch on Variable width under Outline to adjust stroke width, roundness and corner smoothing, then export the result as SVG.</li>\n  <li>Added support for multicolor icons: switch on Multicolor under Filled.</li>\n</ul>\n<h2>Changed</h2>\n<ul>\n  <li>The category list now shows only the categories available in the current style.</li>\n  <li>Buttons, segmented controls and input fields have a simpler, solid look.</li>\n</ul>",
+      "anchorId": "1-3-0-variable-width-and-multicolor-icons-beta"
+    },
+    {
       "title": "Version 3.0.0",
       "version": "3.0.0",
       "date": "2026-03-15",

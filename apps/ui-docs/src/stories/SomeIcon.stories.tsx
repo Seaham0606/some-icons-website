@@ -45,7 +45,7 @@ const meta: Meta<typeof SomeIcon> = {
     },
     iconStyle: {
       control: "select",
-      options: ["outline", "fill"],
+      options: ["line", "fill"],
     },
     cdnBaseUrl: {
       control: "text",
@@ -81,21 +81,21 @@ export const Default: Story = {
     </IconFrame>
   ),
   args: {
-    iconName: "formatting-pencil-alt",
-    iconStyle: "outline",
+    iconName: "pencil-alt",
+    iconStyle: "line",
     iconSize: "md",
     padding: "0",
   },
 }
 
-export const Filled: Story = {
+export const Fill: Story = {
   render: (args) => (
     <IconFrame size={24}>
       <SomeIcon {...args} />
     </IconFrame>
   ),
   args: {
-    iconName: "formatting-pencil-alt",
+    iconName: "pencil-alt",
     iconStyle: "fill",
     iconSize: "md",
     padding: "0",
@@ -110,7 +110,7 @@ export const AccentColor: Story = {
   ),
   args: {
     iconName: "arrow-up-out",
-    iconStyle: "outline",
+    iconStyle: "line",
     color: "var(--color-intent-accent)",
     iconSize: "md",
     padding: "0",
@@ -127,7 +127,7 @@ export const LargerFrame: Story = {
   ),
   args: {
     iconName: "arrow-up-out",
-    iconStyle: "outline",
+    iconStyle: "line",
     iconSize: "md",
     padding: "2",
   },
@@ -142,8 +142,8 @@ export const InputSlot: Story = {
     </div>
   ),
   args: {
-    iconName: "interface-search",
-    iconStyle: "outline",
+    iconName: "search",
+    iconStyle: "line",
     iconSize: "md",
     padding: "2",
   },
@@ -158,8 +158,8 @@ export const InputSectionLeading: Story = {
     </div>
   ),
   args: {
-    iconName: "formatting-pencil-alt",
-    iconStyle: "outline",
+    iconName: "pencil-alt",
+    iconStyle: "line",
     iconSize: "2xs",
     padding: "0",
   },

@@ -6,8 +6,8 @@ import { getSomeIconsCdnBaseUrl } from "../../some-icons-cdn-base-url"
 
 /** Matches Some Icons CDN `index.json` shape (minimal). */
 export interface SomeIconFile {
-  outline?: string
-  filled?: string
+  line?: string
+  fill?: string
 }
 
 export interface SomeIconEntry {
@@ -75,7 +75,7 @@ function normalizeSvgMarkup(svg: string): string {
   return out
 }
 
-export type SomeIconStyle = "outline" | "fill"
+export type SomeIconStyle = "line" | "fill"
 
 /** Maps to `--size-icon-*` in theme tokens. */
 export type SomeIconIconSize =
@@ -131,7 +131,7 @@ export interface SomeIconProps {
  */
 export function SomeIcon({
   iconName,
-  iconStyle = "outline",
+  iconStyle = "line",
   cdnBaseUrl,
   className,
   color,
@@ -149,13 +149,11 @@ export function SomeIcon({
       return
     }
 
-    const fileKey = iconStyle === "fill" ? "filled" : "outline"
-
-    ;(async () => {
+        ;(async () => {
       try {
         const index = await fetchIconIndex(base)
         const icon = index.icons.find((i) => i.id === iconName)
-        const path = icon?.files?.[fileKey]
+        const path = icon?.files?.[iconStyle]
         if (!path || cancelled) {
           if (!cancelled) setMarkup(null)
           return
